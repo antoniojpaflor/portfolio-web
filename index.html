@@ -322,7 +322,7 @@
             <button id="btnBgToggle" onclick="toggleBgIntensity()" class="px-2.5 py-1 rounded border border-emerald-400/40 text-emerald-200 hover:border-[#39ff7a] transition cursor-pointer">
               BG_FEED: ON
             </button>
-            <button id="btnLangToggle" onclick="toggleLanguage()" title="Cambiar idioma / Switch language" class="px-2 py-1 rounded border border-emerald-400/45 text-[11px] font-bold tracking-wider text-emerald-200 hover:border-[#39ff7a] transition cursor-pointer">
+            <button id="btnLangToggle" onclick="toggleLanguage()" title="Cambiar idioma / Switch language" class="px-2.5 py-1 rounded border border-emerald-400/45 text-[11px] font-bold tracking-wider text-emerald-200 hover:border-[#39ff7a] transition cursor-pointer">
               <span class="text-[#39ff7a]">ES</span>/EN
             </button>
             <button id="btnVaultHeader" onclick="openVaultModal()" class="hidden px-2.5 py-1 rounded border border-[#39ff7a] bg-emerald-400/15 text-[#39ff7a] font-bold hover:bg-emerald-400/25 transition cursor-pointer">
@@ -474,10 +474,11 @@
         <!-- 3. Gestor de Formaciones (BR://FORMACION) -->
         <div class="p-3.5 rounded-lg border border-emerald-400/30 bg-black/45 space-y-3">
           <div class="font-bold text-[#39ff7a] tracking-wider">FORMACIONES (BR://FORMACION)</div>
-          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
-            <input id="newEduTitle" type="text" placeholder="Título (ej. Máster en Ing. Informática)" class="px-2.5 py-1.5 rounded bg-[#071e10] border border-emerald-400/35 text-emerald-100 outline-none" />
-            <input id="newEduSubtitle" type="text" placeholder="Centro / Subtítulo (ej. ETSIIT · UGR)" class="px-2.5 py-1.5 rounded bg-[#071e10] border border-emerald-400/35 text-emerald-100 outline-none" />
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <input id="newEduTitle" type="text" placeholder="Título (ej. Máster en Ing. Informática)" class="sm:col-span-2 px-2.5 py-1.5 rounded bg-[#071e10] border border-emerald-400/35 text-emerald-100 outline-none" />
+            <input id="newEduPeriod" type="text" placeholder="Tiempo opc. (ej. Oct 2026 - Jul 2027)" class="px-2.5 py-1.5 rounded bg-[#071e10] border border-emerald-400/35 text-emerald-100 outline-none" />
           </div>
+          <input id="newEduSubtitle" type="text" placeholder="Centro / Subtítulo (ej. ETSIIT · UGR)" class="w-full px-2.5 py-1.5 rounded bg-[#071e10] border border-emerald-400/35 text-emerald-100 outline-none" />
           <textarea id="newEduSummary" rows="2" placeholder="Descripción de la formación..." class="w-full px-2.5 py-1.5 rounded bg-[#071e10] border border-emerald-400/35 text-emerald-100 outline-none"></textarea>
           <input id="newEduTags" type="text" placeholder="Etiquetas separadas por comas (ej. UGR, Máster, Software)" class="w-full px-2.5 py-1.5 rounded bg-[#071e10] border border-emerald-400/35 text-emerald-100 outline-none" />
           <button type="button" onclick="addEducationFromModal()" class="px-3 py-1.5 rounded border border-[#39ff7a] bg-emerald-400/15 text-[#39ff7a] font-bold text-[11px] hover:bg-emerald-400/25 cursor-pointer">
@@ -1243,14 +1244,14 @@ const PORTFOLIO_TREE = {
     title: 'FREESTYLE PICA',
     title_en: 'FREESTYLE PICA',
     wip: true,
-    subtitle: 'Desarrollo multiplataforma en Flutter y Dart',
-    subtitle_en: 'Cross-platform development with Flutter and Dart',
+    subtitle: 'App móvil de práctica de freestyle · Flutter y Dart',
+    subtitle_en: 'Mobile freestyle practice app · Flutter and Dart',
     coords: { x: 23, y: 30 },
     confidential: false,
-    summary: 'Proyecto actualmente en desarrollo (W.I.P.) implementado con Flutter y Dart bajo una arquitectura modular por capas, gestión de estado reactiva y compilación multiplataforma para Android e iOS.',
-    summary_en: 'Project currently in development (W.I.P.) built with Flutter and Dart using a layered modular architecture, reactive state management, and cross-platform compilation for Android and iOS.',
-    tags: ['Flutter', 'Dart', 'Arquitectura Modular', 'Multiplataforma'],
-    tags_en: ['Flutter', 'Dart', 'Modular Architecture', 'Cross-Platform'],
+    summary: 'Aplicación móvil de práctica de freestyle desarrollada con Flutter y Dart, estructurada mediante arquitectura modular, gestión de estado reactiva y compilación multiplataforma.',
+    summary_en: 'Mobile freestyle practice application built with Flutter and Dart, structured with a modular architecture, reactive state management, and cross-platform compilation.',
+    tags: ['Flutter', 'Dart', 'Arquitectura Modular', 'Estado Reactivo'],
+    tags_en: ['Flutter', 'Dart', 'Modular Architecture', 'Reactive State'],
     children: []
   },
   'prover9-mace4': {
@@ -1329,6 +1330,8 @@ function registerEducationItem(item) {
     code: item.code || `EDU://${id.toUpperCase().replace(/[^A-Z0-9_]/g, '_')}`,
     title: item.title,
     title_en: item.title_en || item.title,
+    period: item.period || '',
+    period_en: item.period_en || item.period || '',
     subtitle: item.subtitle || '',
     subtitle_en: item.subtitle_en || item.subtitle || '',
     summary: item.summary || '',
@@ -1373,12 +1376,13 @@ function registerExperienceItem(item) {
   }
 }
 
-/* --- FORMACIONES POR DEFECTO (edita o añade aquí para GitHub) --- */
+/* --- FORMACIONES POR DEFECTO (edita o añade aquí para GitHub; period es opcional) --- */
 registerEducationItem({
   id: 'etsiit-ugr',
   code: 'EDU://ETSIIT_UGR',
   title: 'GRADO ING. INFORMÁTICA · UGR',
   title_en: 'B.SC. COMPUTER SCIENCE · UGR',
+  period: '', // Opcional: ej. 'Sep 2022 - Sep 2026'
   subtitle: 'Especialidad en Ingeniería de Computadores · ETSIIT Granada',
   subtitle_en: 'Computer Engineering Track · ETSIIT Granada',
   summary: 'Grado completado en la Escuela Técnica Superior de Ingenierías Informática y de Telecomunicación (Universidad de Granada), con especialidad en Ingeniería de Computadores y TFG defendido.',
@@ -1392,6 +1396,7 @@ registerEducationItem({
   code: 'EDU://BIG_SCHOOL',
   title: 'BIG SCHOOL & ESPECIALIZACIÓN',
   title_en: 'BIG SCHOOL & SPECIALIZATION',
+  period: '', // Opcional: ej. 'Ene 2026 - Jun 2026'
   subtitle: 'Formación complementaria en desarrollo y arquitectura de software',
   subtitle_en: 'Complementary training in software development and architecture',
   summary: 'Formación adicional orientada a desarrollo de aplicaciones, buenas prácticas de programación y resolución de problemas técnicos.',
@@ -1579,6 +1584,7 @@ function saveCustomNodesToStorage() {
     .map((n) => ({
       id: n.id,
       title: n.title,
+      period: n.period || '',
       subtitle: n.subtitle,
       summary: n.summary,
       tags: n.tags,
@@ -1606,6 +1612,7 @@ function saveCustomNodesToStorage() {
 function addEducationFromModal() {
   if (!isDevMode) return;
   const title = (document.getElementById('newEduTitle').value || '').trim();
+  const period = (document.getElementById('newEduPeriod').value || '').trim();
   const subtitle = (document.getElementById('newEduSubtitle').value || '').trim();
   const summary = (document.getElementById('newEduSummary').value || '').trim();
   const tagsRaw = (document.getElementById('newEduTags').value || '').trim();
@@ -1619,6 +1626,7 @@ function addEducationFromModal() {
   registerEducationItem({
     id,
     title,
+    period,
     subtitle,
     summary,
     tags,
@@ -1626,6 +1634,7 @@ function addEducationFromModal() {
   });
   saveCustomNodesToStorage();
   document.getElementById('newEduTitle').value = '';
+  document.getElementById('newEduPeriod').value = '';
   document.getElementById('newEduSubtitle').value = '';
   document.getElementById('newEduSummary').value = '';
   document.getElementById('newEduTags').value = '';
@@ -1656,7 +1665,10 @@ function renderEducationEditorList() {
     .map(
       (n) => `
       <div class="px-2.5 py-1.5 rounded border border-emerald-400/25 bg-black/45 flex items-center justify-between gap-2 text-[11px]">
-        <span class="font-bold text-[#39ff7a] truncate">${escapeHtml(n.title)}</span>
+        <div class="min-w-0 truncate">
+          <span class="font-bold text-[#39ff7a]">${escapeHtml(n.title)}</span>
+          ${n.period ? `<span class="text-emerald-200/75 ml-2">[${escapeHtml(n.period)}]</span>` : ''}
+        </div>
         ${
           n.isCustom
             ? `<button type="button" onclick="removeCustomChildNode('formacion', '${n.id}')" class="px-2 py-0.5 rounded border border-red-400/40 text-red-300 hover:bg-red-500/15 text-[10px] shrink-0 cursor-pointer">${t('deleteBtn')}</button>`

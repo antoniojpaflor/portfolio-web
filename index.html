@@ -1417,12 +1417,12 @@ registerExperienceItem({
   title: 'PRÁCTICAS EXTRACURRICULARES · GABINETE PSICOPEDAGÓGICO (UGR)',
   title_en: 'EXTRACURRICULAR INTERNSHIP · PSYCHOPEDAGOGICAL OFFICE (UGR)',
   period: '',
-  subtitle: 'Gabinete Psicopedagógico de la Universidad de Granada · Sistemas y Automatización en Python',
-  subtitle_en: 'Psychopedagogical Office of the University of Granada · Systems & Python Automation',
-  summary: 'Prácticas extracurriculares realizadas en el Gabinete Psicopedagógico de la Universidad de Granada (UGR), encargándome del mantenimiento de servidores y bases de datos (Linux, MariaDB, Apache) y del desarrollo de scripts en Python para automatizar el procesamiento de encuestas y la generación de informes.',
-  summary_en: 'Extracurricular internship at the Psychopedagogical Office of the University of Granada (UGR), responsible for server and database maintenance (Linux, MariaDB, Apache) and developing Python scripts to automate survey data processing and report generation.',
-  tags: ['Gabinete Psicopedagógico UGR', 'Python', 'MariaDB', 'Linux / Apache'],
-  tags_en: ['Psychopedagogical Office UGR', 'Python', 'MariaDB', 'Linux / Apache']
+  subtitle: 'Gabinete Psicopedagógico de la Universidad de Granada · Sistemas, Web y Automatización',
+  subtitle_en: 'Psychopedagogical Office of the University of Granada · Systems, Web & Automation',
+  summary: 'Mantenimiento de servidores y bases de datos (Linux, MariaDB, Apache), scripts en Python para automatizar encuestas e informes, desarrollo y despliegue de una SPA de recursos con React, TypeScript y Vite sobre API REST, y puesta en producción de SurveyNest (Angular, FastAPI, systemd, proxy inverso Apache y SELinux) en gabpsico.ugr.es.',
+  summary_en: 'Server and database maintenance (Linux, MariaDB, Apache), Python automation scripts for surveys and reports, development and deployment of a React/TypeScript/Vite resource SPA over a REST API, and production rollout of SurveyNest (Angular, FastAPI, systemd, Apache reverse proxy, and SELinux) on gabpsico.ugr.es.',
+  tags: ['Gabinete Psicopedagógico UGR', 'Python', 'React / TypeScript', 'FastAPI / Angular', 'Linux / Apache / MariaDB'],
+  tags_en: ['Psychopedagogical Office UGR', 'Python', 'React / TypeScript', 'FastAPI / Angular', 'Linux / Apache / MariaDB']
 });
 
 function computeAutoRowCoords(index, total) {
@@ -2870,7 +2870,9 @@ function renderScene(nodeId) {
         const defY = Math.min(82, 68 + row * 12 + (col % 2) * 2);
         const key = `file:${m.id}`;
         const style = nodeStyle(node.id, key, defX, defY);
-
+        const cardWidthClass = node.id === 'curriculum'
+          ? 'w-[min(43vw,420px)]'
+          : 'w-[min(80vw,320px)]';
         const isItemRestricted = Boolean((m.confidential || isNodeCensored) && !isDevMode);
         if (isItemRestricted) {
           html += renderRestrictedMediaCard(m, key, style);
@@ -2887,7 +2889,7 @@ function renderScene(nodeId) {
         }
 
         html += `
-          <div class="scattered-node free-card rounded-xl p-2.5 w-[min(80vw,320px)] space-y-2"
+          <div class="scattered-node free-card rounded-xl p-2.5 ${cardWidthClass} space-y-2"
                data-drag-key="${key}" style="${style}">
             <div class="flex items-center justify-between gap-2 text-[11px]">
               <span class="font-bold text-[#39ff7a] truncate">${escapeHtml(m.name)}</span>

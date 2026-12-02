@@ -5,24 +5,37 @@
     "kind": "image"
   },
   {
-    "name": "Antonio_Jose_Parras_Flores_CV_EN.pdf",
-    "path": "assets/Antonio_Jose_Parras_Flores_CV_EN.pdf",
-    "kind": "pdf"
+    "name": "Certificado-Antonio-Jose-Parras-Flores-126fb659c3_confidencial.pdf",
+    "path": "assets/big-school/Certificado-Antonio-Jose-Parras-Flores-126fb659c3_confidencial.pdf",
+    "kind": "pdf",
+    "nodeId": "big-school",
+    "confidential": true
   },
   {
-    "name": "Antonio_Jose_Parras_Flores_CV_ES.pdf",
-    "path": "assets/Antonio_Jose_Parras_Flores_CV_ES.pdf",
-    "kind": "pdf"
+    "name": "Antonio_Jose_Parras_Flores_CV_EN_confidencial.pdf",
+    "path": "assets/curriculum/Antonio_Jose_Parras_Flores_CV_EN_confidencial.pdf",
+    "kind": "pdf",
+    "nodeId": "curriculum",
+    "confidential": true
   },
   {
-    "name": "Certificado-Antonio-Jose-Parras-Flores-126fb659c3.pdf",
-    "path": "assets/Certificado-Antonio-Jose-Parras-Flores-126fb659c3.pdf",
-    "kind": "pdf"
+    "name": "Antonio_Jose_Parras_Flores_CV_ES_confidencial.pdf",
+    "path": "assets/curriculum/Antonio_Jose_Parras_Flores_CV_ES_confidencial.pdf",
+    "kind": "pdf",
+    "nodeId": "curriculum",
+    "confidential": true
   },
   {
     "name": "demo_prover9mace4_fondo.mp4",
     "path": "assets/demo_prover9mace4_fondo.mp4",
     "kind": "video"
+  },
+  {
+    "name": "Resguardo_Titulo_confidencial.pdf",
+    "path": "assets/etsiit-ugr/Resguardo_Titulo_confidencial.pdf",
+    "kind": "pdf",
+    "nodeId": "etsiit-ugr",
+    "confidential": true
   },
   {
     "name": "demo.mp4",
@@ -35,11 +48,6 @@
     "path": "assets/prover9-mace4/demo.mp4",
     "kind": "video",
     "nodeId": "prover9-mace4"
-  },
-  {
-    "name": "Resguardo Titulo.pdf",
-    "path": "assets/Resguardo Titulo.pdf",
-    "kind": "pdf"
   },
   {
     "name": "demo.mp4",

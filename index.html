@@ -9,7 +9,6 @@
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
 <style>
-  /* Fuente Monocraft (local si la añades a assets/fonts/ o instalada en el sistema, con fallback a CDN y JetBrains Mono) */
   @font-face {
     font-family: 'Monocraft';
     src:
@@ -85,7 +84,6 @@
     overflow: hidden;
   }
 
-  /* Fondo multimedia renderizado en un único canvas de baja resolución (ultra ligero) */
   #bgWallStage {
     position: absolute;
     inset: 0;
@@ -108,7 +106,6 @@
     opacity: 0.28;
   }
 
-  /* Scanlines ligeras sin blend modes costosos */
   #crtScanlines {
     position: absolute;
     inset: 0;
@@ -123,7 +120,6 @@
     );
   }
 
-  /* Marco negro de monitor antiguo curvado */
   #crtMonitorBezel {
     position: fixed;
     inset: 0;
@@ -140,7 +136,6 @@
     display: block;
   }
 
-  /* Escena principal 100vh con zoom de inmersión */
   #viewportRoot {
     position: relative;
     z-index: 10;
@@ -161,7 +156,6 @@
     opacity: 0.12;
   }
 
-  /* Nodos dispersos */
   .scattered-node {
     position: absolute;
     transform: translate(-50%, -50%);
@@ -226,14 +220,13 @@
     pointer-events: none;
   }
 
-  /* Modo restringido visual estilo Scribd / paywall de prensa */
   .restricted-preview-shell {
     position: relative;
     overflow: hidden;
     border-radius: 0.5rem;
     border: 1px solid rgba(251, 191, 36, 0.45);
     background: #030e08;
-    min-height: 170px;
+    min-height: 155px;
   }
 
   .restricted-blur-layer {
@@ -254,7 +247,7 @@
     align-items: center;
     justify-content: center;
     text-align: center;
-    padding: 0.85rem;
+    padding: 0.75rem;
     background: linear-gradient(
       180deg,
       rgba(2, 10, 6, 0.42) 0%,
@@ -263,7 +256,6 @@
     );
   }
 
-  /* Pad numérico estilo control de acceso de puerta */
   .door-keypad-housing {
     background: linear-gradient(165deg, #16201a 0%, #0a100d 55%, #060908 100%);
     border: 2px solid rgba(57, 255, 122, 0.45);
@@ -304,13 +296,11 @@
 
   <div id="crtTubeShell">
     <div id="crtScreenClip">
-      <!-- 1. Fondo optimizado en canvas de baja resolución + scanlines -->
       <div id="bgWallStage" aria-hidden="true">
         <canvas id="bgWallCanvas" width="192" height="108"></canvas>
       </div>
       <div id="crtScanlines" aria-hidden="true"></div>
 
-      <!-- 2. Escena principal 100vh con márgenes interiores seguros -->
       <div id="viewportRoot">
         <header class="hud-header z-30 h-11 px-4 flex items-center justify-between border-b border-emerald-400/30 bg-[#020a05]/92 text-xs rounded-lg">
           <div class="flex items-center gap-2 min-w-0">
@@ -383,7 +373,7 @@
     </svg>
   </div>
 
-  <!-- 3. Pad de acceso estilo teclado de puerta -->
+  <!-- Pad de acceso -->
   <div id="doorPadModal" class="hidden fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4">
     <div class="door-keypad-housing w-full max-w-[270px] rounded-2xl p-5 text-center">
       <div class="flex items-center justify-between text-[10px] tracking-widest text-emerald-300/75 mb-2">
@@ -416,7 +406,7 @@
     </div>
   </div>
 
-  <!-- 4. Visor directo en pantalla (imágenes, vídeos, PDFs) sin descargar -->
+  <!-- Visor directo en pantalla -->
   <div id="viewerModal" class="hidden fixed inset-0 z-50 bg-black/90 flex items-center justify-center p-4">
     <div class="w-full max-w-4xl h-[84vh] flex flex-col rounded-xl border border-[#39ff7a]/65 bg-[#041209] shadow-[0_0_50px_rgba(57,255,122,0.22)]">
       <div class="px-5 py-3 border-b border-emerald-400/30 flex items-center justify-between gap-3">
@@ -430,44 +420,38 @@
     </div>
   </div>
 
-  <!-- 5. Modal de Bóveda Local (solo modo desarrollador) -->
+  <!-- Modal de Bóveda Local (solo modo desarrollador) -->
   <div id="vaultModal" class="hidden fixed inset-0 z-50 bg-black/85 flex items-center justify-center p-4">
-    <div class="w-full max-w-2xl max-h-[85vh] flex flex-col rounded-xl border border-[#39ff7a]/60 bg-[#041209] shadow-[0_0_50px_rgba(57,255,122,0.2)]">
+    <div class="w-full max-w-2xl max-h-[86vh] flex flex-col rounded-xl border border-[#39ff7a]/60 bg-[#041209] shadow-[0_0_50px_rgba(57,255,122,0.2)]">
       <div class="px-5 py-3.5 border-b border-emerald-400/30 flex items-center justify-between">
         <div>
           <h2 id="vaultModalTitle" class="text-sm font-bold tracking-widest text-[#39ff7a]">BÓVEDA LOCAL // DEV_EDIT</h2>
-          <p id="vaultModalSubtitle" class="text-[11px] text-emerald-300/75">Marca como confidenciales archivos concretos o nodos enteros, y gestiona sus medios.</p>
+          <p id="vaultModalSubtitle" class="text-[11px] text-emerald-300/75">Gestiona archivos, confidencialidad, formaciones, experiencias y enlaces.</p>
         </div>
         <button id="btnVaultClose" onclick="closeVaultModal()" class="px-2.5 py-1 rounded border border-emerald-400/40 text-xs hover:bg-emerald-400/15 cursor-pointer">[X] CERRAR</button>
       </div>
 
       <div class="p-5 inner-scroll space-y-5 text-xs">
-        <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-          <div>
-            <label id="lblVaultTargetNode" class="block text-[11px] text-emerald-300/80 mb-1">SECCIÓN / NODO DESTINO</label>
-            <select id="vaultTargetNode" onchange="syncNodeEditorFromSelect()" class="w-full px-3 py-2 rounded bg-[#071e10] border border-emerald-400/40 text-[#39ff7a] outline-none">
-              <option value="freestyle-pica">Freestyle Pica (Flutter / Dart)</option>
-              <option value="prover9-mace4">Prover9-Mace4 GUI (Python)</option>
-              <option value="gesture-glove">GestureGlove (ESP32 / C++)</option>
-              <option value="rotombot">Rotombot (Arduino / C++)</option>
-              <option value="etsiit-ugr">ETSIIT UGR &amp; TFG (máx. 1 archivo)</option>
-              <option value="big-school">BIG school (máx. 1 archivo)</option>
-              <option value="practicas-ugr">Prácticas Gabinete Psicopedagógico UGR (máx. 1 archivo)</option>
-              <option value="curriculum">Currículum (restringido)</option>
-              <option value="contacto">Contacto &amp; Enlaces</option>
-            </select>
+        <!-- 1. Subida de archivos a cualquier nodo -->
+        <div class="p-3.5 rounded-lg border border-emerald-400/30 bg-black/45 space-y-3">
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label id="lblVaultTargetNode" class="block text-[11px] text-emerald-300/80 mb-1">SECCIÓN / NODO DESTINO</label>
+              <select id="vaultTargetNode" onchange="syncNodeEditorFromSelect()" class="w-full px-3 py-2 rounded bg-[#071e10] border border-emerald-400/40 text-[#39ff7a] outline-none"></select>
+            </div>
+            <div>
+              <label id="lblVaultAddMedia" class="block text-[11px] text-emerald-300/80 mb-1">AÑADIR IMAGEN / VÍDEO / PDF</label>
+              <input id="vaultFileInput" type="file" accept="video/*,image/*,application/pdf" multiple onchange="handleVaultFiles(event)" class="w-full px-2.5 py-1.5 rounded bg-[#071e10] border border-emerald-400/40 text-emerald-200 file:mr-2 file:px-2 file:py-0.5 file:rounded file:border-0 file:bg-[#39ff7a] file:text-[#041209] file:font-bold file:text-[11px] cursor-pointer" />
+            </div>
           </div>
-          <div>
-            <label id="lblVaultAddMedia" class="block text-[11px] text-emerald-300/80 mb-1">AÑADIR IMAGEN / VÍDEO / PDF</label>
-            <input id="vaultFileInput" type="file" accept="video/*,image/*,application/pdf" multiple onchange="handleVaultFiles(event)" class="w-full px-2.5 py-1.5 rounded bg-[#071e10] border border-emerald-400/40 text-emerald-200 file:mr-2 file:px-2 file:py-0.5 file:rounded file:border-0 file:bg-[#39ff7a] file:text-[#041209] file:font-bold file:text-[11px] cursor-pointer" />
-          </div>
+
+          <label class="inline-flex items-center gap-2 cursor-pointer text-amber-300 text-[11px] font-bold">
+            <input id="newUploadConfidential" type="checkbox" class="accent-[#39ff7a] w-4 h-4" />
+            <span id="lblUploadConf">SUBIR LOS NUEVOS ARCHIVOS COMO CONFIDENCIALES</span>
+          </label>
         </div>
 
-        <label class="inline-flex items-center gap-2 cursor-pointer text-amber-300 text-[11px] font-bold">
-          <input id="newUploadConfidential" type="checkbox" class="accent-[#39ff7a] w-4 h-4" />
-          <span id="lblUploadConf">SUBIR LOS NUEVOS ARCHIVOS COMO CONFIDENCIALES</span>
-        </label>
-
+        <!-- 2. Edición de nodo seleccionado -->
         <div class="p-3.5 rounded-lg border border-emerald-400/30 bg-black/45 space-y-3">
           <div class="flex items-center justify-between gap-2">
             <span id="lblNodeConfig" class="font-bold text-[#39ff7a] tracking-wider">CONFIGURACIÓN DEL NODO</span>
@@ -487,21 +471,59 @@
           </button>
         </div>
 
-        <!-- Gestor de enlaces para BR://CONTACTO -->
+        <!-- 3. Gestor de Formaciones (BR://FORMACION) -->
+        <div class="p-3.5 rounded-lg border border-emerald-400/30 bg-black/45 space-y-3">
+          <div class="font-bold text-[#39ff7a] tracking-wider">FORMACIONES (BR://FORMACION)</div>
+          <div class="grid grid-cols-1 sm:grid-cols-2 gap-2">
+            <input id="newEduTitle" type="text" placeholder="Título (ej. Máster en Ing. Informática)" class="px-2.5 py-1.5 rounded bg-[#071e10] border border-emerald-400/35 text-emerald-100 outline-none" />
+            <input id="newEduSubtitle" type="text" placeholder="Centro / Subtítulo (ej. ETSIIT · UGR)" class="px-2.5 py-1.5 rounded bg-[#071e10] border border-emerald-400/35 text-emerald-100 outline-none" />
+          </div>
+          <textarea id="newEduSummary" rows="2" placeholder="Descripción de la formación..." class="w-full px-2.5 py-1.5 rounded bg-[#071e10] border border-emerald-400/35 text-emerald-100 outline-none"></textarea>
+          <input id="newEduTags" type="text" placeholder="Etiquetas separadas por comas (ej. UGR, Máster, Software)" class="w-full px-2.5 py-1.5 rounded bg-[#071e10] border border-emerald-400/35 text-emerald-100 outline-none" />
+          <button type="button" onclick="addEducationFromModal()" class="px-3 py-1.5 rounded border border-[#39ff7a] bg-emerald-400/15 text-[#39ff7a] font-bold text-[11px] hover:bg-emerald-400/25 cursor-pointer">
+            + AÑADIR FORMACIÓN
+          </button>
+          <div id="eduItemsEditorList" class="space-y-1.5"></div>
+        </div>
+
+        <!-- 4. Gestor de Experiencias Laborales (BR://EXPERIENCIA) -->
+        <div class="p-3.5 rounded-lg border border-emerald-400/30 bg-black/45 space-y-3">
+          <div class="font-bold text-[#39ff7a] tracking-wider">EXPERIENCIA LABORAL (BR://EXPERIENCIA)</div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <input id="newExpTitle" type="text" placeholder="Puesto / Empresa" class="sm:col-span-2 px-2.5 py-1.5 rounded bg-[#071e10] border border-emerald-400/35 text-emerald-100 outline-none" />
+            <input id="newExpPeriod" type="text" placeholder="Duración opc. (ej. Ene 2027 - Jun 2027)" class="px-2.5 py-1.5 rounded bg-[#071e10] border border-emerald-400/35 text-emerald-100 outline-none" />
+          </div>
+          <input id="newExpSubtitle" type="text" placeholder="Subtítulo / Stack principal" class="w-full px-2.5 py-1.5 rounded bg-[#071e10] border border-emerald-400/35 text-emerald-100 outline-none" />
+          <textarea id="newExpSummary" rows="2" placeholder="Descripción de funciones y responsabilidades..." class="w-full px-2.5 py-1.5 rounded bg-[#071e10] border border-emerald-400/35 text-emerald-100 outline-none"></textarea>
+          <input id="newExpTags" type="text" placeholder="Etiquetas separadas por comas (ej. Python, Backend, Linux)" class="w-full px-2.5 py-1.5 rounded bg-[#071e10] border border-emerald-400/35 text-emerald-100 outline-none" />
+          <button type="button" onclick="addExperienceFromModal()" class="px-3 py-1.5 rounded border border-[#39ff7a] bg-emerald-400/15 text-[#39ff7a] font-bold text-[11px] hover:bg-emerald-400/25 cursor-pointer">
+            + AÑADIR EXPERIENCIA LABORAL
+          </button>
+          <div id="expItemsEditorList" class="space-y-1.5"></div>
+        </div>
+
+        <!-- 5. Gestor de Enlaces de Contacto (BR://CONTACTO) -->
         <div class="p-3.5 rounded-lg border border-emerald-400/30 bg-black/45 space-y-3">
           <div class="flex items-center justify-between">
             <span id="lblContactLinksTitle" class="font-bold text-[#39ff7a] tracking-wider">ENLACES DE CONTACTO (BR://CONTACTO)</span>
+            <span id="contactEditStatus" class="text-[10px] text-amber-300"></span>
           </div>
           <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
             <input id="newContactLabel" type="text" placeholder="Etiqueta (ej. LinkedIn)" class="px-2.5 py-1.5 rounded bg-[#071e10] border border-emerald-400/35 text-emerald-100 outline-none" />
             <input id="newContactUrl" type="text" placeholder="https://... o mailto:..." class="sm:col-span-2 px-2.5 py-1.5 rounded bg-[#071e10] border border-emerald-400/35 text-emerald-100 outline-none" />
           </div>
-          <button id="btnAddContactLink" type="button" onclick="addContactLinkFromModal()" class="px-3 py-1.5 rounded border border-[#39ff7a] bg-emerald-400/15 text-[#39ff7a] font-bold text-[11px] hover:bg-emerald-400/25 cursor-pointer">
-            + AÑADIR ENLACE DE CONTACTO
-          </button>
+          <div class="flex items-center gap-2">
+            <button id="btnAddContactLink" type="button" onclick="saveContactLinkFromModal()" class="px-3 py-1.5 rounded border border-[#39ff7a] bg-emerald-400/15 text-[#39ff7a] font-bold text-[11px] hover:bg-emerald-400/25 cursor-pointer">
+              + AÑADIR ENLACE
+            </button>
+            <button id="btnCancelContactEdit" type="button" onclick="cancelEditContactLink()" class="hidden px-2.5 py-1.5 rounded border border-amber-400/40 text-amber-300 text-[11px] cursor-pointer">
+              CANCELAR EDICIÓN
+            </button>
+          </div>
           <div id="contactLinksEditorList" class="space-y-1.5"></div>
         </div>
 
+        <!-- 6. Lista de archivos almacenados -->
         <div id="vaultItemsList" class="space-y-2"></div>
       </div>
     </div>
@@ -510,8 +532,6 @@
 <script>
 /* ============================================================================
    0. MOTOR DE AUDIO CRT (SINTONÍA RETRO LUMINOSA + EFECTOS DE INTERACCIÓN)
-   - Arpegio chip/pad cálido y luminoso en Do mayor 9ª (Cmaj9 / Fmaj7)
-   - Si existe assets/bgm.mp3 en tu repo, lo reproduce automáticamente en bucle
    ============================================================================ */
 const soundEngine = {
   enabled: localStorage.getItem('crt_portfolio_audio') !== 'off',
@@ -600,7 +620,6 @@ async function startAmbientBgm() {
     return;
   }
 
-  // Música retro luminosa estilo consola/computador clásico (progresión Cmaj9 -> Fmaj7 -> Am7 -> G6)
   const now = ctx.currentTime;
   const filter = ctx.createBiquadFilter();
   filter.type = 'lowpass';
@@ -613,12 +632,11 @@ async function startAmbientBgm() {
   soundEngine.bgmGain.gain.setValueAtTime(0.0001, now);
   soundEngine.bgmGain.gain.exponentialRampToValueAtTime(targetBgm, now + 0.9);
 
-  // Secuencia de acordes luminosos (frecuencias en Hz)
   const chords = [
-    { bass: 130.81, notes: [261.63, 329.63, 392.00, 493.88, 587.33] }, // Cmaj9
-    { bass: 174.61, notes: [261.63, 349.23, 440.00, 523.25, 659.25] }, // Fmaj9
-    { bass: 110.00, notes: [261.63, 329.63, 392.00, 493.88, 659.25] }, // Am9
-    { bass: 196.00, notes: [246.94, 293.66, 392.00, 493.88, 587.33] }  // G6
+    { bass: 130.81, notes: [261.63, 329.63, 392.00, 493.88, 587.33] },
+    { bass: 174.61, notes: [261.63, 349.23, 440.00, 523.25, 659.25] },
+    { bass: 110.00, notes: [261.63, 329.63, 392.00, 493.88, 659.25] },
+    { bass: 196.00, notes: [246.94, 293.66, 392.00, 493.88, 587.33] }
   ];
 
   const triggerStep = () => {
@@ -628,7 +646,6 @@ async function startAmbientBgm() {
       const chordIdx = Math.floor(soundEngine.arpStep / 8) % chords.length;
       const chord = chords[chordIdx];
 
-      // Bajo suave al inicio de cada compás
       if (stepInChord === 0) {
         const bassOsc = soundEngine.ctx.createOscillator();
         const bassGain = soundEngine.ctx.createGain();
@@ -643,7 +660,6 @@ async function startAmbientBgm() {
         bassOsc.stop(t + 3.0);
       }
 
-      // Arpegio melódico luminoso con timbre tipo campana/chip retro
       const pattern = [0, 1, 2, 3, 4, 3, 2, 1];
       const noteFreq = chord.notes[pattern[stepInChord]];
 
@@ -941,8 +957,9 @@ const I18N = {
     wipBadge: 'W.I.P. · EN DESARROLLO',
     fullscreen: 'PANTALLA COMPLETA',
     manageBtn: '+ GESTIONAR',
-    attachSingleBtn: '+ ARCHIVO (MÁX. 1)',
-    replaceSingleBtn: '↻ CAMBIAR ARCHIVO',
+    attachSingleBtn: '+ ARCHIVO',
+    attachConfBtn: '+ CONFIDENCIAL',
+    replaceSingleBtn: '↻ CAMBIAR',
     removeSingleBtn: 'QUITAR',
     cvCta: '▸ CLIC AQUÍ · CURRÍCULUM [ACCESO RESTRINGIDO]',
     restrictedSummaryPre: 'Contenido bajo acceso restringido. Solicita la versión completa en ',
@@ -960,7 +977,7 @@ const I18N = {
     closeBtn: '[X] CERRAR',
     noPreview: 'Vista previa directa no disponible para este formato',
     vaultTitle: 'BÓVEDA LOCAL // DEV_EDIT',
-    vaultSubtitle: 'Marca como confidenciales archivos concretos o nodos enteros, y gestiona sus medios.',
+    vaultSubtitle: 'Gestiona archivos, confidencialidad, formaciones, experiencias y enlaces.',
     targetNodeLabel: 'SECCIÓN / NODO DESTINO',
     addMediaLabel: 'AÑADIR IMAGEN / VÍDEO / PDF',
     uploadConfLabel: 'SUBIR LOS NUEVOS ARCHIVOS COMO CONFIDENCIALES',
@@ -969,12 +986,14 @@ const I18N = {
     nodeSummaryLabel: 'RESUMEN DEL NODO',
     saveNodeBtn: 'GUARDAR CAMBIOS DEL NODO',
     contactLinksTitle: 'ENLACES DE CONTACTO (BR://CONTACTO)',
-    addContactLinkBtn: '+ AÑADIR ENLACE DE CONTACTO',
-    contactChannelsHeading: 'CANALES DIRECTOS',
+    addContactLinkBtn: '+ AÑADIR ENLACE',
+    updateContactLinkBtn: 'GUARDAR CAMBIOS DEL ENLACE',
+    contactChannelsHeading: 'CONTACTO',
     emptyVault: 'No hay archivos guardados en IndexedDB todavía.',
     branchLabel: 'RAMA',
     publicLabel: 'PÚBLICO',
     makeConfBtn: 'HACER CONFID.',
+    editBtn: 'EDITAR',
     deleteBtn: 'BORRAR'
   },
   en: {
@@ -992,8 +1011,9 @@ const I18N = {
     wipBadge: 'W.I.P. · IN DEVELOPMENT',
     fullscreen: 'FULLSCREEN',
     manageBtn: '+ MANAGE',
-    attachSingleBtn: '+ FILE (MAX 1)',
-    replaceSingleBtn: '↻ REPLACE FILE',
+    attachSingleBtn: '+ FILE',
+    attachConfBtn: '+ CONFIDENTIAL',
+    replaceSingleBtn: '↻ REPLACE',
     removeSingleBtn: 'REMOVE',
     cvCta: '▸ CLICK HERE · CURRICULUM VITAE [RESTRICTED ACCESS]',
     restrictedSummaryPre: 'Restricted content. Request the full version at ',
@@ -1011,7 +1031,7 @@ const I18N = {
     closeBtn: '[X] CLOSE',
     noPreview: 'Direct preview unavailable for this file format',
     vaultTitle: 'LOCAL VAULT // DEV_EDIT',
-    vaultSubtitle: 'Mark individual files or entire nodes as confidential, and manage their media.',
+    vaultSubtitle: 'Manage files, confidentiality, education, experience, and contact links.',
     targetNodeLabel: 'TARGET SECTION / NODE',
     addMediaLabel: 'ADD IMAGE / VIDEO / PDF',
     uploadConfLabel: 'UPLOAD NEW FILES AS CONFIDENTIAL',
@@ -1020,12 +1040,14 @@ const I18N = {
     nodeSummaryLabel: 'NODE SUMMARY',
     saveNodeBtn: 'SAVE NODE CHANGES',
     contactLinksTitle: 'CONTACT LINKS (BR://CONTACTO)',
-    addContactLinkBtn: '+ ADD CONTACT LINK',
-    contactChannelsHeading: 'DIRECT CHANNELS',
+    addContactLinkBtn: '+ ADD LINK',
+    updateContactLinkBtn: 'SAVE LINK CHANGES',
+    contactChannelsHeading: 'CONTACT',
     emptyVault: 'No files stored in IndexedDB yet.',
     branchLabel: 'BRANCH',
     publicLabel: 'PUBLIC',
     makeConfBtn: 'MAKE CONFID.',
+    editBtn: 'EDIT',
     deleteBtn: 'DELETE'
   }
 };
@@ -1087,13 +1109,17 @@ function applyStaticLanguageUI() {
     lblMarkNodeConf: 'markNodeConfLabel',
     lblNodeSummary: 'nodeSummaryLabel',
     btnSaveNodeEdits: 'saveNodeBtn',
-    lblContactLinksTitle: 'contactLinksTitle',
-    btnAddContactLink: 'addContactLinkBtn'
+    lblContactLinksTitle: 'contactLinksTitle'
   };
   Object.entries(mapIds).forEach(([elId, key]) => {
     const el = document.getElementById(elId);
     if (el) el.textContent = t(key);
   });
+
+  const btnAddLink = document.getElementById('btnAddContactLink');
+  if (btnAddLink) {
+    btnAddLink.textContent = editingContactLinkId ? t('updateContactLinkBtn') : t('addContactLinkBtn');
+  }
 }
 
 function toggleLanguage() {
@@ -1103,103 +1129,25 @@ function toggleLanguage() {
   applyStaticLanguageUI();
   renderVaultList();
   renderContactLinksEditor();
+  renderEducationEditorList();
+  renderExperienceEditorList();
   renderScene(currentNodeId);
 }
 
 /* ============================================================================
-   2. ESTRUCTURA DE RAMAS Y NODOS (BILINGÜE ES / EN)
+   2. CONFIGURACIÓN DIRECTA EN CÓDIGO (EDITABLE PARA DESPLIEGUE EN GITHUB)
+   - Puedes añadir/quitar enlaces, formaciones y experiencias directamente aquí.
    ============================================================================ */
 const DEV_PIN = '6451';
 const CONTACT_EMAIL = 'antoniojpaflor@gmail.com';
-const CONTACT_LINKS_STORAGE_KEY = 'crt_portfolio_contact_links_v1';
+const CONTACT_LINKS_STORAGE_KEY = 'crt_portfolio_contact_links_v2';
+const CUSTOM_NODES_STORAGE_KEY = 'crt_portfolio_custom_nodes_v1';
 
+// Enlaces permanentes de BR://CONTACTO (edita aquí para publicarlos en GitHub)
 const DEFAULT_CONTACT_LINKS = [
   { id: 'email', label: 'EMAIL // antoniojpaflor@gmail.com', url: `mailto:${CONTACT_EMAIL}` },
   { id: 'github', label: 'GITHUB // @antonioparras', url: 'https://github.com/' }
 ];
-
-let contactLinks = loadContactLinks();
-
-function loadContactLinks() {
-  try {
-    const raw = localStorage.getItem(CONTACT_LINKS_STORAGE_KEY);
-    if (raw) {
-      const parsed = JSON.parse(raw);
-      if (Array.isArray(parsed) && parsed.length > 0) return parsed;
-    }
-  } catch (_) {}
-  return [...DEFAULT_CONTACT_LINKS];
-}
-
-function saveContactLinks() {
-  try {
-    localStorage.setItem(CONTACT_LINKS_STORAGE_KEY, JSON.stringify(contactLinks));
-  } catch (_) {}
-}
-
-function normalizeContactUrl(rawUrl) {
-  const trimmed = String(rawUrl || '').trim();
-  if (!trimmed) return '';
-  if (/^(mailto:|tel:|https?:\/\/)/i.test(trimmed)) return trimmed;
-  if (trimmed.includes('@') && !trimmed.includes('/')) return `mailto:${trimmed}`;
-  return `https://${trimmed}`;
-}
-
-function addContactLinkFromModal() {
-  if (!isDevMode) return;
-  const labelInput = document.getElementById('newContactLabel');
-  const urlInput = document.getElementById('newContactUrl');
-  const label = (labelInput.value || '').trim();
-  const url = normalizeContactUrl(urlInput.value);
-  if (!label || !url) {
-    playSfx('denied');
-    return;
-  }
-  playSfx('click');
-  contactLinks.push({
-    id: `lnk_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
-    label,
-    url
-  });
-  saveContactLinks();
-  labelInput.value = '';
-  urlInput.value = '';
-  renderContactLinksEditor();
-  renderScene(currentNodeId);
-}
-
-function removeContactLink(linkId) {
-  if (!isDevMode) return;
-  playSfx('click');
-  contactLinks = contactLinks.filter((l) => l.id !== linkId);
-  saveContactLinks();
-  renderContactLinksEditor();
-  renderScene(currentNodeId);
-}
-
-function renderContactLinksEditor() {
-  const list = document.getElementById('contactLinksEditorList');
-  if (!list) return;
-  if (contactLinks.length === 0) {
-    list.innerHTML = `<div class="text-[11px] text-emerald-300/65">Sin enlaces configurados.</div>`;
-    return;
-  }
-  list.innerHTML = contactLinks
-    .map(
-      (lnk) => `
-      <div class="px-2.5 py-1.5 rounded border border-emerald-400/25 bg-black/45 flex items-center justify-between gap-2 text-[11px]">
-        <div class="min-w-0">
-          <span class="font-bold text-[#39ff7a]">${escapeHtml(lnk.label)}</span>
-          <span class="text-emerald-200/70 ml-2 truncate">${escapeHtml(lnk.url)}</span>
-        </div>
-        <button type="button" onclick="removeContactLink('${lnk.id}')" class="px-2 py-0.5 rounded border border-red-400/40 text-red-300 hover:bg-red-500/15 text-[10px] shrink-0 cursor-pointer">
-          ${t('deleteBtn')}
-        </button>
-      </div>
-    `
-    )
-    .join('');
-}
 
 const PORTFOLIO_TREE = {
   root: {
@@ -1251,42 +1199,6 @@ const PORTFOLIO_TREE = {
     summary_en: 'Computer Science graduate specializing in Computer Engineering at ETSIIT (University of Granada), complemented by additional training in modern software development.',
     tags: ['ETSIIT UGR', 'Ing. Computadores', 'BIG school'],
     tags_en: ['ETSIIT UGR', 'Computer Eng.', 'BIG school'],
-    children: ['etsiit-ugr', 'big-school']
-  },
-  'etsiit-ugr': {
-    id: 'etsiit-ugr',
-    parent: 'formacion',
-    code: 'EDU://ETSIIT_UGR',
-    title: 'GRADO ING. INFORMÁTICA · UGR',
-    title_en: 'B.SC. COMPUTER SCIENCE · UGR',
-    subtitle: 'Especialidad en Ingeniería de Computadores · ETSIIT Granada',
-    subtitle_en: 'Computer Engineering Track · ETSIIT Granada',
-    coords: { x: 28, y: 60 },
-    nonExpandable: true,
-    maxAttachments: 1,
-    confidential: false,
-    summary: 'Grado completado en la Escuela Técnica Superior de Ingenierías Informática y de Telecomunicación (Universidad de Granada), con especialidad en Ingeniería de Computadores y TFG defendido.',
-    summary_en: 'Completed Bachelor’s degree at the School of Computer and Telecommunication Engineering (University of Granada), specializing in Computer Engineering with defended Bachelor’s Thesis.',
-    tags: ['Grado Completado', 'Ing. de Computadores', 'TFG'],
-    tags_en: ['Completed Degree', 'Computer Engineering', 'B.Sc. Thesis'],
-    children: []
-  },
-  'big-school': {
-    id: 'big-school',
-    parent: 'formacion',
-    code: 'EDU://BIG_SCHOOL',
-    title: 'BIG SCHOOL & ESPECIALIZACIÓN',
-    title_en: 'BIG SCHOOL & SPECIALIZATION',
-    subtitle: 'Formación complementaria en desarrollo y arquitectura de software',
-    subtitle_en: 'Complementary training in software development and architecture',
-    coords: { x: 72, y: 60 },
-    nonExpandable: true,
-    maxAttachments: 1,
-    confidential: false,
-    summary: 'Formación adicional orientada a desarrollo de aplicaciones, buenas prácticas de programación y resolución de problemas técnicos.',
-    summary_en: 'Additional training focused on application development, clean coding practices, and technical problem solving.',
-    tags: ['BIG school', 'Software', 'Desarrollo'],
-    tags_en: ['BIG school', 'Software', 'Development'],
     children: []
   },
 
@@ -1296,33 +1208,15 @@ const PORTFOLIO_TREE = {
     code: 'BR://EXPERIENCIA',
     title: 'EXPERIENCIA',
     title_en: 'EXPERIENCE',
-    subtitle: 'Prácticas en el Gabinete Psicopedagógico de la Universidad de Granada',
-    subtitle_en: 'Internship at the Psychopedagogical Office of the University of Granada',
+    subtitle: 'Trayectoria profesional y experiencia en entornos de ingeniería',
+    subtitle_en: 'Professional background and engineering experience',
     coords: { x: 77, y: 30 },
     hubCoords: { x: 50, y: 25 },
     confidential: false,
-    summary: 'Experiencia en el Gabinete Psicopedagógico de la Universidad de Granada (UGR): mantenimiento de servidores y bases de datos, y automatización de informes con scripts en Python.',
-    summary_en: 'Experience at the Psychopedagogical Office of the University of Granada (UGR): server and database maintenance, plus report automation using Python scripts.',
-    tags: ['Gabinete Psicopedagógico UGR', 'Python', 'Linux / MariaDB'],
-    tags_en: ['Psychopedagogical Office UGR', 'Python', 'Linux / MariaDB'],
-    children: ['practicas-ugr']
-  },
-  'practicas-ugr': {
-    id: 'practicas-ugr',
-    parent: 'experiencia',
-    code: 'EXP://GABPSICO_UGR',
-    title: 'PRÁCTICAS EXTRACURRICULARES · GABINETE PSICOPEDAGÓGICO (UGR)',
-    title_en: 'EXTRACURRICULAR INTERNSHIP · PSYCHOPEDAGOGICAL OFFICE (UGR)',
-    subtitle: 'Gabinete Psicopedagógico de la Universidad de Granada · Sistemas y Automatización en Python',
-    subtitle_en: 'Psychopedagogical Office of the University of Granada · Systems & Python Automation',
-    coords: { x: 50, y: 63 },
-    nonExpandable: true,
-    maxAttachments: 1,
-    confidential: false,
-    summary: 'Prácticas extracurriculares realizadas en el Gabinete Psicopedagógico de la Universidad de Granada (UGR), encargándome del mantenimiento de servidores y bases de datos (Linux, MariaDB, Apache) y del desarrollo de scripts en Python para automatizar el procesamiento de encuestas y la generación de informes.',
-    summary_en: 'Extracurricular internship at the Psychopedagogical Office of the University of Granada (UGR), responsible for server and database maintenance (Linux, MariaDB, Apache) and developing Python scripts to automate survey data processing and report generation.',
-    tags: ['Gabinete Psicopedagógico UGR', 'Python', 'MariaDB', 'Linux / Apache'],
-    tags_en: ['Psychopedagogical Office UGR', 'Python', 'MariaDB', 'Linux / Apache'],
+    summary: 'Trayectoria profesional, prácticas en instituciones y experiencia aplicada en administración de sistemas, automatización de procesos y desarrollo de software.',
+    summary_en: 'Professional trajectory, institutional internships, and hands-on experience in systems administration, process automation, and software development.',
+    tags: ['Ingeniería de Software', 'Sistemas', 'Automatización'],
+    tags_en: ['Software Engineering', 'Systems', 'Automation'],
     children: []
   },
 
@@ -1349,14 +1243,14 @@ const PORTFOLIO_TREE = {
     title: 'FREESTYLE PICA',
     title_en: 'FREESTYLE PICA',
     wip: true,
-    subtitle: 'App móvil de entrenamiento de freestyle rap en Flutter y Dart',
-    subtitle_en: 'Mobile freestyle rap training app built with Flutter and Dart',
+    subtitle: 'Desarrollo multiplataforma en Flutter y Dart',
+    subtitle_en: 'Cross-platform development with Flutter and Dart',
     coords: { x: 23, y: 30 },
     confidential: false,
-    summary: 'Aplicación móvil en desarrollo (W.I.P.) para entrenar improvisación con modos 100% libre, libre con palabras y formato FMS, detección de rimas asonantes y consonantes y gestión de sesiones.',
-    summary_en: 'Mobile application currently in development (W.I.P.) to practice improvisation featuring 100% free, word-prompted, and FMS battle modes, assonant/consonant rhyme detection, and session management.',
-    tags: ['Flutter', 'Dart', 'Mobile', 'Rimas'],
-    tags_en: ['Flutter', 'Dart', 'Mobile', 'Rhymes'],
+    summary: 'Proyecto actualmente en desarrollo (W.I.P.) implementado con Flutter y Dart bajo una arquitectura modular por capas, gestión de estado reactiva y compilación multiplataforma para Android e iOS.',
+    summary_en: 'Project currently in development (W.I.P.) built with Flutter and Dart using a layered modular architecture, reactive state management, and cross-platform compilation for Android and iOS.',
+    tags: ['Flutter', 'Dart', 'Arquitectura Modular', 'Multiplataforma'],
+    tags_en: ['Flutter', 'Dart', 'Modular Architecture', 'Cross-Platform'],
     children: []
   },
   'prover9-mace4': {
@@ -1414,20 +1308,453 @@ const PORTFOLIO_TREE = {
     code: 'BR://CONTACTO',
     title: 'CONTACTO',
     title_en: 'CONTACT',
-    subtitle: 'Granada / Palma del Río (Córdoba) · Enlaces directos',
-    subtitle_en: 'Granada / Palma del Río (Córdoba) · Direct links',
+    subtitle: 'Granada / Palma del Río (Córdoba)',
+    subtitle_en: 'Granada / Palma del Río (Córdoba), Spain',
     coords: { x: 77, y: 70 },
     confidential: false,
-    summary: 'Disponible para oportunidades de desarrollo de software e ingeniería de computadores. Utiliza los enlaces directos para escribirme o revisar mis repositorios.',
-    summary_en: 'Open to software engineering and computer engineering opportunities. Use the direct links below to reach out or explore my repositories.',
+    summary: 'Disponible para oportunidades de desarrollo de software e ingeniería de computadores.',
+    summary_en: 'Open to software engineering and computer engineering opportunities.',
     tags: ['Granada', 'Palma del Río', 'Email', 'GitHub'],
     tags_en: ['Granada', 'Palma del Río', 'Email', 'GitHub'],
     children: []
   }
 };
 
+/* Helpers para registrar Formaciones y Experiencias en el árbol */
+function registerEducationItem(item) {
+  const id = item.id;
+  PORTFOLIO_TREE[id] = {
+    id,
+    parent: 'formacion',
+    code: item.code || `EDU://${id.toUpperCase().replace(/[^A-Z0-9_]/g, '_')}`,
+    title: item.title,
+    title_en: item.title_en || item.title,
+    subtitle: item.subtitle || '',
+    subtitle_en: item.subtitle_en || item.subtitle || '',
+    summary: item.summary || '',
+    summary_en: item.summary_en || item.summary || '',
+    tags: Array.isArray(item.tags) ? item.tags : [],
+    tags_en: Array.isArray(item.tags_en) ? item.tags_en : (Array.isArray(item.tags) ? item.tags : []),
+    nonExpandable: true,
+    maxAttachments: 1,
+    confidential: Boolean(item.confidential),
+    isCustom: Boolean(item.isCustom),
+    children: []
+  };
+  if (!PORTFOLIO_TREE.formacion.children.includes(id)) {
+    PORTFOLIO_TREE.formacion.children.push(id);
+  }
+}
+
+function registerExperienceItem(item) {
+  const id = item.id;
+  PORTFOLIO_TREE[id] = {
+    id,
+    parent: 'experiencia',
+    code: item.code || `EXP://${id.toUpperCase().replace(/[^A-Z0-9_]/g, '_')}`,
+    title: item.title,
+    title_en: item.title_en || item.title,
+    period: item.period || '',
+    period_en: item.period_en || item.period || '',
+    subtitle: item.subtitle || '',
+    subtitle_en: item.subtitle_en || item.subtitle || '',
+    summary: item.summary || '',
+    summary_en: item.summary_en || item.summary || '',
+    tags: Array.isArray(item.tags) ? item.tags : [],
+    tags_en: Array.isArray(item.tags_en) ? item.tags_en : (Array.isArray(item.tags) ? item.tags : []),
+    nonExpandable: true,
+    maxAttachments: 1,
+    confidential: Boolean(item.confidential),
+    isCustom: Boolean(item.isCustom),
+    children: []
+  };
+  if (!PORTFOLIO_TREE.experiencia.children.includes(id)) {
+    PORTFOLIO_TREE.experiencia.children.push(id);
+  }
+}
+
+/* --- FORMACIONES POR DEFECTO (edita o añade aquí para GitHub) --- */
+registerEducationItem({
+  id: 'etsiit-ugr',
+  code: 'EDU://ETSIIT_UGR',
+  title: 'GRADO ING. INFORMÁTICA · UGR',
+  title_en: 'B.SC. COMPUTER SCIENCE · UGR',
+  subtitle: 'Especialidad en Ingeniería de Computadores · ETSIIT Granada',
+  subtitle_en: 'Computer Engineering Track · ETSIIT Granada',
+  summary: 'Grado completado en la Escuela Técnica Superior de Ingenierías Informática y de Telecomunicación (Universidad de Granada), con especialidad en Ingeniería de Computadores y TFG defendido.',
+  summary_en: 'Completed Bachelor’s degree at the School of Computer and Telecommunication Engineering (University of Granada), specializing in Computer Engineering with defended Bachelor’s Thesis.',
+  tags: ['Grado Completado', 'Ing. de Computadores', 'TFG'],
+  tags_en: ['Completed Degree', 'Computer Engineering', 'B.Sc. Thesis']
+});
+
+registerEducationItem({
+  id: 'big-school',
+  code: 'EDU://BIG_SCHOOL',
+  title: 'BIG SCHOOL & ESPECIALIZACIÓN',
+  title_en: 'BIG SCHOOL & SPECIALIZATION',
+  subtitle: 'Formación complementaria en desarrollo y arquitectura de software',
+  subtitle_en: 'Complementary training in software development and architecture',
+  summary: 'Formación adicional orientada a desarrollo de aplicaciones, buenas prácticas de programación y resolución de problemas técnicos.',
+  summary_en: 'Additional training focused on application development, clean coding practices, and technical problem solving.',
+  tags: ['BIG school', 'Software', 'Desarrollo'],
+  tags_en: ['BIG school', 'Software', 'Development']
+});
+
+/* --- EXPERIENCIAS POR DEFECTO (edita o añade aquí para GitHub; period es opcional) --- */
+registerExperienceItem({
+  id: 'practicas-ugr',
+  code: 'EXP://GABPSICO_UGR',
+  title: 'PRÁCTICAS EXTRACURRICULARES · GABINETE PSICOPEDAGÓGICO (UGR)',
+  title_en: 'EXTRACURRICULAR INTERNSHIP · PSYCHOPEDAGOGICAL OFFICE (UGR)',
+  period: '', // Opcional: ej. 'Jun 2026 - Jul 2026'
+  subtitle: 'Gabinete Psicopedagógico de la Universidad de Granada · Sistemas y Automatización en Python',
+  subtitle_en: 'Psychopedagogical Office of the University of Granada · Systems & Python Automation',
+  summary: 'Prácticas extracurriculares realizadas en el Gabinete Psicopedagógico de la Universidad de Granada (UGR), encargándome del mantenimiento de servidores y bases de datos (Linux, MariaDB, Apache) y del desarrollo de scripts en Python para automatizar el procesamiento de encuestas y la generación de informes.',
+  summary_en: 'Extracurricular internship at the Psychopedagogical Office of the University of Granada (UGR), responsible for server and database maintenance (Linux, MariaDB, Apache) and developing Python scripts to automate survey data processing and report generation.',
+  tags: ['Gabinete Psicopedagógico UGR', 'Python', 'MariaDB', 'Linux / Apache'],
+  tags_en: ['Psychopedagogical Office UGR', 'Python', 'MariaDB', 'Linux / Apache']
+});
+
+function computeAutoRowCoords(index, total) {
+  if (total <= 1) return { x: 50, y: 63 };
+  if (total === 2) return { x: index === 0 ? 28 : 72, y: 62 };
+  if (total === 3) {
+    const xs = [20, 50, 80];
+    return { x: xs[index], y: 62 };
+  }
+  const cols = 2;
+  const row = Math.floor(index / cols);
+  const col = index % cols;
+  return {
+    x: col === 0 ? 28 : 72,
+    y: Math.min(82, 54 + row * 24)
+  };
+}
+
 /* ============================================================================
-   3. ESTADO DE NAVEGACIÓN, MODO DESARROLLADOR (PAD 6451) E INDEXEDDB
+   3. PERSISTENCIA DE ENLACES, FORMACIONES Y EXPERIENCIAS DINÁMICAS
+   ============================================================================ */
+let contactLinks = loadContactLinks();
+let editingContactLinkId = null;
+
+function loadContactLinks() {
+  try {
+    const raw = localStorage.getItem(CONTACT_LINKS_STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+    }
+  } catch (_) {}
+  return DEFAULT_CONTACT_LINKS.map((x) => ({ ...x }));
+}
+
+function saveContactLinks() {
+  try {
+    localStorage.setItem(CONTACT_LINKS_STORAGE_KEY, JSON.stringify(contactLinks));
+  } catch (_) {}
+}
+
+function normalizeContactUrl(rawUrl) {
+  const trimmed = String(rawUrl || '').trim();
+  if (!trimmed) return '';
+  if (/^(mailto:|tel:|https?:\/\/)/i.test(trimmed)) return trimmed;
+  if (trimmed.includes('@') && !trimmed.includes('/')) return `mailto:${trimmed}`;
+  return `https://${trimmed}`;
+}
+
+function startEditContactLink(linkId) {
+  if (!isDevMode) return;
+  const target = contactLinks.find((l) => l.id === linkId);
+  if (!target) return;
+  playSfx('click');
+  editingContactLinkId = linkId;
+  document.getElementById('newContactLabel').value = target.label;
+  document.getElementById('newContactUrl').value = target.url;
+  document.getElementById('btnAddContactLink').textContent = t('updateContactLinkBtn');
+  document.getElementById('btnCancelContactEdit').classList.remove('hidden');
+  document.getElementById('contactEditStatus').textContent = `EDITANDO: ${target.label}`;
+}
+
+function cancelEditContactLink() {
+  editingContactLinkId = null;
+  document.getElementById('newContactLabel').value = '';
+  document.getElementById('newContactUrl').value = '';
+  document.getElementById('btnAddContactLink').textContent = t('addContactLinkBtn');
+  document.getElementById('btnCancelContactEdit').classList.add('hidden');
+  document.getElementById('contactEditStatus').textContent = '';
+}
+
+function saveContactLinkFromModal() {
+  if (!isDevMode) return;
+  const labelInput = document.getElementById('newContactLabel');
+  const urlInput = document.getElementById('newContactUrl');
+  const label = (labelInput.value || '').trim();
+  const url = normalizeContactUrl(urlInput.value);
+  if (!label || !url) {
+    playSfx('denied');
+    return;
+  }
+  playSfx('click');
+
+  if (editingContactLinkId) {
+    contactLinks = contactLinks.map((lnk) =>
+      lnk.id === editingContactLinkId ? { ...lnk, label, url } : lnk
+    );
+    cancelEditContactLink();
+  } else {
+    contactLinks.push({
+      id: `lnk_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+      label,
+      url
+    });
+    labelInput.value = '';
+    urlInput.value = '';
+  }
+
+  saveContactLinks();
+  renderContactLinksEditor();
+  renderScene(currentNodeId);
+}
+
+function removeContactLink(linkId) {
+  if (!isDevMode) return;
+  playSfx('click');
+  if (editingContactLinkId === linkId) {
+    cancelEditContactLink();
+  }
+  contactLinks = contactLinks.filter((l) => l.id !== linkId);
+  saveContactLinks();
+  renderContactLinksEditor();
+  renderScene(currentNodeId);
+}
+
+function renderContactLinksEditor() {
+  const list = document.getElementById('contactLinksEditorList');
+  if (!list) return;
+  if (contactLinks.length === 0) {
+    list.innerHTML = `<div class="text-[11px] text-emerald-300/65">Sin enlaces configurados.</div>`;
+    return;
+  }
+  list.innerHTML = contactLinks
+    .map(
+      (lnk) => `
+      <div class="px-2.5 py-1.5 rounded border border-emerald-400/25 bg-black/45 flex items-center justify-between gap-2 text-[11px]">
+        <div class="min-w-0 truncate">
+          <span class="font-bold text-[#39ff7a]">${escapeHtml(lnk.label)}</span>
+          <span class="text-emerald-200/70 ml-2">${escapeHtml(lnk.url)}</span>
+        </div>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" onclick="startEditContactLink('${lnk.id}')" class="px-2 py-0.5 rounded border border-emerald-400/40 text-emerald-200 hover:border-[#39ff7a] text-[10px] cursor-pointer">
+            ${t('editBtn')}
+          </button>
+          <button type="button" onclick="removeContactLink('${lnk.id}')" class="px-2 py-0.5 rounded border border-red-400/40 text-red-300 hover:bg-red-500/15 text-[10px] cursor-pointer">
+            ${t('deleteBtn')}
+          </button>
+        </div>
+      </div>
+    `
+    )
+    .join('');
+}
+
+/* Carga y guardado de formaciones/experiencias añadidas desde la bóveda */
+function loadCustomNodesFromStorage() {
+  try {
+    const raw = localStorage.getItem(CUSTOM_NODES_STORAGE_KEY);
+    if (!raw) return;
+    const parsed = JSON.parse(raw);
+    if (Array.isArray(parsed.education)) {
+      parsed.education.forEach((edu) => registerEducationItem({ ...edu, isCustom: true }));
+    }
+    if (Array.isArray(parsed.experience)) {
+      parsed.experience.forEach((exp) => registerExperienceItem({ ...exp, isCustom: true }));
+    }
+  } catch (_) {}
+}
+
+function saveCustomNodesToStorage() {
+  const education = PORTFOLIO_TREE.formacion.children
+    .map((id) => PORTFOLIO_TREE[id])
+    .filter((n) => n && n.isCustom)
+    .map((n) => ({
+      id: n.id,
+      title: n.title,
+      subtitle: n.subtitle,
+      summary: n.summary,
+      tags: n.tags,
+      confidential: n.confidential
+    }));
+
+  const experience = PORTFOLIO_TREE.experiencia.children
+    .map((id) => PORTFOLIO_TREE[id])
+    .filter((n) => n && n.isCustom)
+    .map((n) => ({
+      id: n.id,
+      title: n.title,
+      period: n.period || '',
+      subtitle: n.subtitle,
+      summary: n.summary,
+      tags: n.tags,
+      confidential: n.confidential
+    }));
+
+  try {
+    localStorage.setItem(CUSTOM_NODES_STORAGE_KEY, JSON.stringify({ education, experience }));
+  } catch (_) {}
+}
+
+function addEducationFromModal() {
+  if (!isDevMode) return;
+  const title = (document.getElementById('newEduTitle').value || '').trim();
+  const subtitle = (document.getElementById('newEduSubtitle').value || '').trim();
+  const summary = (document.getElementById('newEduSummary').value || '').trim();
+  const tagsRaw = (document.getElementById('newEduTags').value || '').trim();
+  if (!title) {
+    playSfx('denied');
+    return;
+  }
+  playSfx('click');
+  const id = `edu_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`;
+  const tags = tagsRaw ? tagsRaw.split(',').map((s) => s.trim()).filter(Boolean) : ['Formación'];
+  registerEducationItem({
+    id,
+    title,
+    subtitle,
+    summary,
+    tags,
+    isCustom: true
+  });
+  saveCustomNodesToStorage();
+  document.getElementById('newEduTitle').value = '';
+  document.getElementById('newEduSubtitle').value = '';
+  document.getElementById('newEduSummary').value = '';
+  document.getElementById('newEduTags').value = '';
+  populateVaultNodeSelect();
+  renderEducationEditorList();
+  renderScene(currentNodeId);
+}
+
+function removeCustomChildNode(branchId, nodeId) {
+  if (!isDevMode) return;
+  const node = PORTFOLIO_TREE[nodeId];
+  if (!node || !node.isCustom) return;
+  playSfx('click');
+  PORTFOLIO_TREE[branchId].children = PORTFOLIO_TREE[branchId].children.filter((id) => id !== nodeId);
+  delete PORTFOLIO_TREE[nodeId];
+  saveCustomNodesToStorage();
+  populateVaultNodeSelect();
+  renderEducationEditorList();
+  renderExperienceEditorList();
+  renderScene(currentNodeId);
+}
+
+function renderEducationEditorList() {
+  const list = document.getElementById('eduItemsEditorList');
+  if (!list) return;
+  const items = PORTFOLIO_TREE.formacion.children.map((id) => PORTFOLIO_TREE[id]).filter(Boolean);
+  list.innerHTML = items
+    .map(
+      (n) => `
+      <div class="px-2.5 py-1.5 rounded border border-emerald-400/25 bg-black/45 flex items-center justify-between gap-2 text-[11px]">
+        <span class="font-bold text-[#39ff7a] truncate">${escapeHtml(n.title)}</span>
+        ${
+          n.isCustom
+            ? `<button type="button" onclick="removeCustomChildNode('formacion', '${n.id}')" class="px-2 py-0.5 rounded border border-red-400/40 text-red-300 hover:bg-red-500/15 text-[10px] shrink-0 cursor-pointer">${t('deleteBtn')}</button>`
+            : `<span class="text-[10px] text-emerald-300/60 shrink-0">BASE_CODE</span>`
+        }
+      </div>
+    `
+    )
+    .join('');
+}
+
+function addExperienceFromModal() {
+  if (!isDevMode) return;
+  const title = (document.getElementById('newExpTitle').value || '').trim();
+  const period = (document.getElementById('newExpPeriod').value || '').trim();
+  const subtitle = (document.getElementById('newExpSubtitle').value || '').trim();
+  const summary = (document.getElementById('newExpSummary').value || '').trim();
+  const tagsRaw = (document.getElementById('newExpTags').value || '').trim();
+  if (!title) {
+    playSfx('denied');
+    return;
+  }
+  playSfx('click');
+  const id = `exp_${Date.now()}_${Math.random().toString(36).slice(2, 5)}`;
+  const tags = tagsRaw ? tagsRaw.split(',').map((s) => s.trim()).filter(Boolean) : ['Experiencia'];
+  registerExperienceItem({
+    id,
+    title,
+    period,
+    subtitle,
+    summary,
+    tags,
+    isCustom: true
+  });
+  saveCustomNodesToStorage();
+  document.getElementById('newExpTitle').value = '';
+  document.getElementById('newExpPeriod').value = '';
+  document.getElementById('newExpSubtitle').value = '';
+  document.getElementById('newExpSummary').value = '';
+  document.getElementById('newExpTags').value = '';
+  populateVaultNodeSelect();
+  renderExperienceEditorList();
+  renderScene(currentNodeId);
+}
+
+function renderExperienceEditorList() {
+  const list = document.getElementById('expItemsEditorList');
+  if (!list) return;
+  const items = PORTFOLIO_TREE.experiencia.children.map((id) => PORTFOLIO_TREE[id]).filter(Boolean);
+  list.innerHTML = items
+    .map(
+      (n) => `
+      <div class="px-2.5 py-1.5 rounded border border-emerald-400/25 bg-black/45 flex items-center justify-between gap-2 text-[11px]">
+        <div class="min-w-0 truncate">
+          <span class="font-bold text-[#39ff7a]">${escapeHtml(n.title)}</span>
+          ${n.period ? `<span class="text-emerald-200/75 ml-2">[${escapeHtml(n.period)}]</span>` : ''}
+        </div>
+        ${
+          n.isCustom
+            ? `<button type="button" onclick="removeCustomChildNode('experiencia', '${n.id}')" class="px-2 py-0.5 rounded border border-red-400/40 text-red-300 hover:bg-red-500/15 text-[10px] shrink-0 cursor-pointer">${t('deleteBtn')}</button>`
+            : `<span class="text-[10px] text-emerald-300/60 shrink-0">BASE_CODE</span>`
+        }
+      </div>
+    `
+    )
+    .join('');
+}
+
+function populateVaultNodeSelect() {
+  const sel = document.getElementById('vaultTargetNode');
+  if (!sel) return;
+  const prevVal = sel.value;
+  const selectableIds = [
+    'freestyle-pica',
+    'prover9-mace4',
+    'gesture-glove',
+    'rotombot',
+    ...PORTFOLIO_TREE.formacion.children,
+    ...PORTFOLIO_TREE.experiencia.children,
+    'curriculum',
+    'contacto'
+  ];
+  sel.innerHTML = selectableIds
+    .map((id) => PORTFOLIO_TREE[id])
+    .filter(Boolean)
+    .map((n) => {
+      const suffix = n.maxAttachments === 1 ? ' (máx. 1 archivo)' : '';
+      return `<option value="${n.id}">${escapeHtml(n.title)}${suffix}</option>`;
+    })
+    .join('');
+
+  if (prevVal && [...sel.options].some((o) => o.value === prevVal)) {
+    sel.value = prevVal;
+  }
+}
+
+/* ============================================================================
+   4. ESTADO DE NAVEGACIÓN, MODO DESARROLLADOR (PAD 6451) E INDEXEDDB
    ============================================================================ */
 let currentNodeId = 'root';
 let navStack = ['root'];
@@ -1503,7 +1830,6 @@ async function loadVaultFromDB() {
 async function saveVaultItem(item) {
   if (!dbInstance) await openVaultDB();
   const targetNode = PORTFOLIO_TREE[item.nodeId];
-  // Si el nodo admite máximo 1 archivo, eliminar los anteriores de ese nodo
   if (targetNode && targetNode.maxAttachments === 1) {
     const oldOnes = vaultItems.filter((m) => m.nodeId === item.nodeId && m.id !== item.id);
     for (const old of oldOnes) {
@@ -1558,7 +1884,7 @@ async function saveNodeMetaToDB(nodeId, summary, confidential) {
 }
 
 /* ============================================================================
-   4. TECLADO DE PUERTA (PIN 6451) & MODO DESARROLLADOR
+   5. TECLADO DE PUERTA (PIN 6451) & MODO DESARROLLADOR
    ============================================================================ */
 function handleDevButton() {
   playSfx('click');
@@ -1647,7 +1973,7 @@ function updateModeUI() {
 }
 
 /* ============================================================================
-   5. MOTOR DE FONDO ULTRA-LIGERO (CANVAS 192x108 + SIN REPETICIONES + ALEATORIEDAD)
+   6. MOTOR DE FONDO ULTRA-LIGERO (CANVAS 192x108 + SIN REPETICIONES + ALEATORIEDAD)
    ============================================================================ */
 const BG_SLOTS_LAYOUT = [
   { x: 0.04, y: 0.06, w: 0.50, h: 0.48, freqX: 0.21, freqY: 0.17, phase: 0.0 },
@@ -2083,7 +2409,7 @@ function toggleBgIntensity() {
 }
 
 /* ============================================================================
-   6. VISOR DIRECTO EN PANTALLA (SIN DESCARGAR)
+   7. VISOR DIRECTO EN PANTALLA Y ADJUNTOS EN NODOS FIJOS (MÁX. 1 ARCHIVO)
    ============================================================================ */
 function getNodeMediaItems(nodeId) {
   const fromVault = vaultItems
@@ -2116,7 +2442,6 @@ function getNodeMediaItems(nodeId) {
   const combined = [...fromManifest, ...fromVault];
   const node = PORTFOLIO_TREE[nodeId];
   if (node && node.maxAttachments === 1 && combined.length > 1) {
-    // Si hay un archivo subido en bóveda, prevalece sobre el manifest; si no, el primero
     return fromVault.length > 0 ? [fromVault[fromVault.length - 1]] : [combined[0]];
   }
   return combined;
@@ -2180,7 +2505,7 @@ function closeViewerModal() {
   recountMainVideos();
 }
 
-function triggerSingleAttachment(nodeId, event) {
+function triggerSingleAttachment(nodeId, asConfidential, event) {
   if (event) event.stopPropagation();
   if (!isDevMode) return;
   const input = document.createElement('input');
@@ -2196,7 +2521,7 @@ function triggerSingleAttachment(nodeId, event) {
         nodeId,
         name: file.name,
         type: file.type || 'application/octet-stream',
-        confidential: false,
+        confidential: Boolean(asConfidential),
         dataUrl: reader.result
       });
       renderScene(currentNodeId);
@@ -2207,13 +2532,13 @@ function triggerSingleAttachment(nodeId, event) {
 }
 
 /* ============================================================================
-   7. MODO RESTRINGIDO VISUAL (PREVISUALIZACIÓN BLURREADA ESTILO SCRIBD / PRENSA)
+   8. MODO RESTRINGIDO VISUAL Y RENDERIZADO DE ADJUNTOS EN NODOS FIJOS
    ============================================================================ */
 function renderPaywallOverlay(titleText, subtitleText) {
   const subject = encodeURIComponent(`${t('mailSubjectPrefix')}${titleText}`);
   return `
     <div class="restricted-paywall-overlay">
-      <div class="px-2.5 py-0.5 rounded-full border border-amber-400/60 bg-amber-500/15 text-amber-300 text-[10px] font-extrabold tracking-widest mb-2">
+      <div class="px-2.5 py-0.5 rounded-full border border-amber-400/60 bg-amber-500/15 text-amber-300 text-[10px] font-extrabold tracking-widest mb-1.5">
         ${t('lockedPill')}
       </div>
       <div class="text-xs font-bold text-[#39ff7a] mb-1 max-w-[92%] truncate">${escapeHtml(titleText)}</div>
@@ -2222,7 +2547,7 @@ function renderPaywallOverlay(titleText, subtitleText) {
       </p>
       <a href="mailto:${CONTACT_EMAIL}?subject=${subject}"
          onclick="playSfx('click')"
-         class="mt-2.5 inline-flex items-center gap-1.5 px-3 py-1 rounded border border-[#39ff7a]/70 bg-[#051a0d] text-[#39ff7a] hover:bg-emerald-400/20 text-[10px] font-bold tracking-wider transition">
+         class="mt-2 inline-flex items-center gap-1.5 px-3 py-1 rounded border border-[#39ff7a]/70 bg-[#051a0d] text-[#39ff7a] hover:bg-emerald-400/20 text-[10px] font-bold tracking-wider transition">
         ${t('requestAt')} ${CONTACT_EMAIL}
       </a>
     </div>
@@ -2244,12 +2569,6 @@ function renderBlurredDocumentSkeleton() {
         <div class="h-2.5 w-full rounded bg-emerald-200/30"></div>
         <div class="h-2.5 w-11/12 rounded bg-emerald-200/25"></div>
         <div class="h-2.5 w-5/6 rounded bg-emerald-200/25"></div>
-        <div class="h-2.5 w-full rounded bg-emerald-200/20"></div>
-        <div class="h-2.5 w-2/3 rounded bg-emerald-200/25"></div>
-      </div>
-      <div class="grid grid-cols-2 gap-2 pt-1">
-        <div class="h-12 rounded bg-emerald-300/20"></div>
-        <div class="h-12 rounded bg-emerald-300/15"></div>
       </div>
     </div>
   `;
@@ -2285,9 +2604,15 @@ function renderRestrictedMediaCard(m, key, style) {
 function renderInlineAnchoredAttachment(m, isNodeCensored) {
   const isItemRestricted = Boolean((m.confidential || isNodeCensored) && !isDevMode);
   if (isItemRestricted) {
+    let blurredLayer = renderBlurredDocumentSkeleton();
+    if (m.type.startsWith('image/')) {
+      blurredLayer = `<img src="${m.src}" alt="" draggable="false" class="restricted-blur-layer w-full h-36 object-cover" />`;
+    } else if (m.type === 'application/pdf') {
+      blurredLayer = `<iframe src="${m.src}#toolbar=0&navpanes=0&scrollbar=0" title="" tabindex="-1" class="restricted-blur-layer w-full h-36 bg-white"></iframe>`;
+    }
     return `
       <div class="mt-2.5 restricted-preview-shell">
-        ${renderBlurredDocumentSkeleton()}
+        ${blurredLayer}
         ${renderPaywallOverlay(m.name, t('lockedFileDesc'))}
       </div>
     `;
@@ -2305,8 +2630,12 @@ function renderInlineAnchoredAttachment(m, isNodeCensored) {
   return `
     <div class="mt-2.5 p-2 rounded-lg border border-emerald-400/35 bg-black/50 space-y-1.5">
       <div class="flex items-center justify-between gap-2 text-[10px]">
-        <span class="font-bold text-[#39ff7a] truncate">${escapeHtml(m.name)}</span>
-        <div class="flex items-center gap-1.5 shrink-0">
+        <div class="flex items-center gap-1.5 min-w-0">
+          <span class="font-bold text-[#39ff7a] truncate">${escapeHtml(m.name)}</span>
+          ${m.confidential ? `<span class="px-1.5 py-0.5 rounded bg-amber-400/15 text-amber-300 text-[9px] shrink-0">${t('confidentialBadge')}</span>` : ''}
+        </div>
+        <div class="flex items-center gap-1 shrink-0">
+          ${isDevMode && m.source === 'vault' ? `<button type="button" onclick="event.stopPropagation(); toggleFileConfidential('${m.id}')" class="px-1.5 py-0.5 rounded border border-amber-400/45 text-amber-300 hover:bg-amber-400/15 cursor-pointer">${m.confidential ? t('publicLabel') : t('makeConfBtn')}</button>` : ''}
           <button type="button" onclick="event.stopPropagation(); openInlineViewerById('${m.id}')" class="px-1.5 py-0.5 rounded border border-emerald-400/40 text-[#39ff7a] hover:bg-emerald-400/15 cursor-pointer">
             ${t('fullscreen')}
           </button>
@@ -2342,7 +2671,7 @@ function renderContactLinksBlock() {
 }
 
 /* ============================================================================
-   8. RENDERIZADO DE NODOS Y ZOOM DE INMERSIÓN
+   9. RENDERIZADO DE NODOS Y ZOOM DE INMERSIÓN
    ============================================================================ */
 function renderScene(nodeId) {
   const node = PORTFOLIO_TREE[nodeId] || PORTFOLIO_TREE.root;
@@ -2379,7 +2708,6 @@ function renderScene(nodeId) {
   const nodeSummary = getNodeText(node, 'summary');
   const nodeTags = getNodeTags(node);
 
-  // Esquina superior derecha del nodo principal: sin número de ramas
   const hubTopRight = isDevMode && childNodes.length === 0
     ? `<button type="button" onclick="event.stopPropagation(); openVaultModal('${node.id}')" class="underline text-[#39ff7a] font-bold cursor-pointer">${t('manageBtn')}</button>`
     : (node.confidential ? `<span>${t('restrictedNode')}</span>` : (childNodes.length === 0 ? `<span>${t('activeLeaf')}</span>` : ''));
@@ -2414,21 +2742,21 @@ function renderScene(nodeId) {
   `;
 
   childNodes.forEach((child, idx) => {
-    const pos = child.coords || spreadPresets[idx % spreadPresets.length];
+    const isPinned = Boolean(child.nonExpandable);
+    const pos = child.coords || (isPinned ? computeAutoRowCoords(idx, childNodes.length) : spreadPresets[idx % spreadPresets.length]);
     const childCensored = Boolean(child.confidential && !isDevMode);
     const childTitle = getNodeText(child, 'title');
+    const childPeriod = getNodeText(child, 'period');
     const childSubtitle = getNodeText(child, 'subtitle');
     const childSummary = getNodeText(child, 'summary');
     const childTags = getNodeTags(child);
-    const isPinned = Boolean(child.nonExpandable);
 
     if (isPinned) {
-      // Nodos de EXPERIENCIA / FORMACIÓN: no se abren, texto completo y máx. 1 archivo anclado
       const attachedList = getNodeMediaItems(child.id);
       const singleFile = attachedList.length > 0 ? attachedList[0] : null;
       const singleWidthClass = childNodes.length === 1
         ? 'w-[min(88vw,540px)]'
-        : 'w-[min(43vw,410px)]';
+        : 'w-[min(43vw,420px)]';
 
       html += `
         <div class="scattered-node pinned-node rounded-xl p-4 ${singleWidthClass} text-left"
@@ -2436,15 +2764,21 @@ function renderScene(nodeId) {
              style="${nodeStyle(node.id, child.id, pos.x, pos.y)}">
           <div class="flex items-center justify-between gap-2 text-[10px] text-emerald-300/75 mb-1">
             <span>${child.code}</span>
-            <div class="flex items-center gap-2 shrink-0">
+            <div class="flex items-center gap-1.5 shrink-0">
               ${
                 isDevMode
-                  ? `<button type="button" onclick="triggerSingleAttachment('${child.id}', event)" class="px-1.5 py-0.5 rounded border border-[#39ff7a]/60 bg-emerald-400/15 text-[#39ff7a] font-bold hover:bg-emerald-400/25 cursor-pointer">${singleFile ? t('replaceSingleBtn') : t('attachSingleBtn')}</button>`
+                  ? `
+                    <button type="button" onclick="triggerSingleAttachment('${child.id}', false, event)" class="px-1.5 py-0.5 rounded border border-[#39ff7a]/60 bg-emerald-400/15 text-[#39ff7a] font-bold hover:bg-emerald-400/25 cursor-pointer">${singleFile ? t('replaceSingleBtn') : t('attachSingleBtn')}</button>
+                    <button type="button" onclick="triggerSingleAttachment('${child.id}', true, event)" class="px-1.5 py-0.5 rounded border border-amber-400/65 bg-amber-500/15 text-amber-300 font-bold hover:bg-amber-500/25 cursor-pointer">${t('attachConfBtn')}</button>
+                  `
                   : `<span>${childCensored ? t('restrictedBadge') : t('pinnedBadge')}</span>`
               }
             </div>
           </div>
-          <div class="text-sm font-bold text-[#39ff7a] crt-glow leading-snug">${escapeHtml(childTitle)}</div>
+          <div class="flex items-center flex-wrap gap-2">
+            <div class="text-sm font-bold text-[#39ff7a] crt-glow leading-snug">${escapeHtml(childTitle)}</div>
+            ${childPeriod ? `<span class="px-2 py-0.5 rounded border border-emerald-400/45 bg-emerald-950/85 text-emerald-200 text-[10px] font-bold tracking-wider">${escapeHtml(childPeriod)}</span>` : ''}
+          </div>
           <div class="text-[11px] text-emerald-100/85 mt-1 leading-snug">${escapeHtml(childSubtitle)}</div>
           ${
             childCensored
@@ -2462,7 +2796,6 @@ function renderScene(nodeId) {
       return;
     }
 
-    // Nodos navegables normales
     html += `
       <button type="button"
               class="scattered-node rounded-xl p-3.5 md:p-4 w-[min(40vw,285px)] text-left"
@@ -2754,7 +3087,7 @@ function updateBreadcrumb() {
 }
 
 /* ============================================================================
-   9. BÓVEDA MODAL & TECLADO FÍSICO
+   10. BÓVEDA MODAL & TECLADO FÍSICO
    ============================================================================ */
 function openVaultModal(preselectNodeId) {
   if (!isDevMode) {
@@ -2762,18 +3095,22 @@ function openVaultModal(preselectNodeId) {
     return;
   }
   playSfx('click');
+  populateVaultNodeSelect();
   const sel = document.getElementById('vaultTargetNode');
   const target = preselectNodeId || (PORTFOLIO_TREE[currentNodeId] ? currentNodeId : 'freestyle-pica');
   if ([...sel.options].some((o) => o.value === target)) {
     sel.value = target;
   }
   syncNodeEditorFromSelect();
+  renderEducationEditorList();
+  renderExperienceEditorList();
   renderContactLinksEditor();
   document.getElementById('vaultModal').classList.remove('hidden');
 }
 
 function closeVaultModal() {
   playSfx('click');
+  cancelEditContactLink();
   document.getElementById('vaultModal').classList.add('hidden');
 }
 
@@ -2799,6 +3136,7 @@ async function saveNodeEdits() {
     node.customSummary = summary;
   }
   node.confidential = confidential;
+  if (node.isCustom) saveCustomNodesToStorage();
 
   await saveNodeMetaToDB(selId, node.summary, node.confidential);
 }
@@ -2902,8 +3240,10 @@ document.addEventListener('keydown', (e) => {
 });
 
 /* ============================================================================
-   10. ARRANQUE
+   11. ARRANQUE
    ============================================================================ */
+loadCustomNodesFromStorage();
+populateVaultNodeSelect();
 setupAudioListeners();
 applyStaticLanguageUI();
 updateModeUI();

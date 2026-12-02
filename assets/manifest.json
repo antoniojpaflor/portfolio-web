@@ -5,6 +5,21 @@
     "kind": "image"
   },
   {
+    "name": "Antonio_Jose_Parras_Flores_CV_EN.pdf",
+    "path": "assets/Antonio_Jose_Parras_Flores_CV_EN.pdf",
+    "kind": "pdf"
+  },
+  {
+    "name": "Antonio_Jose_Parras_Flores_CV_ES.pdf",
+    "path": "assets/Antonio_Jose_Parras_Flores_CV_ES.pdf",
+    "kind": "pdf"
+  },
+  {
+    "name": "Certificado-Antonio-Jose-Parras-Flores-126fb659c3.pdf",
+    "path": "assets/Certificado-Antonio-Jose-Parras-Flores-126fb659c3.pdf",
+    "kind": "pdf"
+  },
+  {
     "name": "demo_prover9mace4.mp4",
     "path": "assets/demo_prover9mace4.mp4",
     "kind": "video"
@@ -23,6 +38,11 @@
     "name": "prueba-rotombot.mp4",
     "path": "assets/prueba-rotombot.mp4",
     "kind": "video"
+  },
+  {
+    "name": "Resguardo T�tulo.pdf",
+    "path": "assets/Resguardo T�tulo.pdf",
+    "kind": "pdf"
   },
   {
     "name": "rotom-largo.mp4",

@@ -7,15 +7,18 @@
 <script src="https://cdn.tailwindcss.com"></script>
 <link rel="preconnect" href="https://fonts.googleapis.com" />
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+<link rel="preconnect" href="https://cdn.jsdelivr.net" crossorigin />
 <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@400;500;700;800&family=Space+Grotesk:wght@500;700&display=swap" rel="stylesheet" />
 <style>
   @font-face {
     font-family: 'Monocraft';
     src:
-      local('Monocraft'),
       url('assets/fonts/Monocraft.woff2') format('woff2'),
+      url('./assets/fonts/Monocraft.woff2') format('woff2'),
       url('assets/fonts/Monocraft.otf') format('opentype'),
-      url('https://cdn.jsdelivr.net/gh/IdreesInc/Monocraft@main/dist/Monocraft.otf') format('opentype');
+      url('./assets/fonts/Monocraft.otf') format('opentype'),
+      url('https://cdn.jsdelivr.net/gh/IdreesInc/Monocraft@main/dist/Monocraft.otf') format('opentype'),
+      local('Monocraft');
     font-weight: 100 900;
     font-style: normal;
     font-display: swap;
@@ -1137,17 +1140,17 @@ function toggleLanguage() {
 
 /* ============================================================================
    2. CONFIGURACIÓN DIRECTA EN CÓDIGO (EDITABLE PARA DESPLIEGUE EN GITHUB)
-   - Puedes añadir/quitar enlaces, formaciones y experiencias directamente aquí.
    ============================================================================ */
 const DEV_PIN = '6451';
 const CONTACT_EMAIL = 'antoniojpaflor@gmail.com';
-const CONTACT_LINKS_STORAGE_KEY = 'crt_portfolio_contact_links_v2';
+const CONTACT_LINKS_STORAGE_KEY = 'crt_portfolio_contact_links_v3';
 const CUSTOM_NODES_STORAGE_KEY = 'crt_portfolio_custom_nodes_v1';
 
-// Enlaces permanentes de BR://CONTACTO (edita aquí para publicarlos en GitHub)
+// Enlaces permanentes de BR://CONTACTO
 const DEFAULT_CONTACT_LINKS = [
   { id: 'email', label: 'EMAIL // antoniojpaflor@gmail.com', url: `mailto:${CONTACT_EMAIL}` },
-  { id: 'github', label: 'GITHUB // @antonioparras', url: 'https://github.com/' }
+  { id: 'github', label: 'GITHUB // antoniojpaflor', url: 'https://github.com/antoniojpaflor' },
+  { id: 'linkedin', label: 'LINKEDIN // ajparras', url: 'https://www.linkedin.com/in/ajparras' }
 ];
 
 const PORTFOLIO_TREE = {
@@ -1158,7 +1161,7 @@ const PORTFOLIO_TREE = {
     title_en: 'ANTONIO JOSÉ PARRAS FLORES',
     subtitle: 'Graduado en Ingeniería Informática · Especialidad en Ingeniería de Computadores (UGR)',
     subtitle_en: 'B.Sc. in Computer Science · Computer Engineering Track (University of Granada)',
-    coords: { x: 50, y: 49 },
+    coords: { x: 50, y: 50 },
     isHub: true,
     confidential: false,
     summary: 'Desarrollo de software, sistemas embebidos, lógica computacional y aplicaciones móviles. Perfil orientado a Junior Software Engineer / Ingeniería de Computadores, con Python, Flutter/Dart y C/C++ y entornos Linux y bases de datos. Base en Granada y Palma del Río (Córdoba).',
@@ -1176,7 +1179,8 @@ const PORTFOLIO_TREE = {
     title_en: 'CURRICULUM VITAE',
     subtitle: 'Antonio José Parras Flores · documento completo',
     subtitle_en: 'Antonio José Parras Flores · full document',
-    coords: { x: 50, y: 49 },
+    coords: { x: 50, y: 50 },
+    hubCoords: { x: 50, y: 31 },
     confidential: true,
     summary: 'Currículum completo de Antonio José Parras Flores: formación, experiencia y proyectos. Acceso restringido, disponible bajo solicitud.',
     summary_en: 'Full resume of Antonio José Parras Flores: education, work experience, and projects. Restricted access, available upon request.',
@@ -1193,8 +1197,8 @@ const PORTFOLIO_TREE = {
     title_en: 'EDUCATION',
     subtitle: 'Grado en Ingeniería Informática (Ingeniería de Computadores) y formación complementaria',
     subtitle_en: 'B.Sc. in Computer Science (Computer Engineering) and specialized software training',
-    coords: { x: 23, y: 30 },
-    hubCoords: { x: 50, y: 24 },
+    coords: { x: 23, y: 32 },
+    hubCoords: { x: 50, y: 28 },
     confidential: false,
     summary: 'Graduado en Ingeniería Informática con especialidad en Ingeniería de Computadores en la ETSIIT (Universidad de Granada), complementado con formación adicional en desarrollo de software.',
     summary_en: 'Computer Science graduate specializing in Computer Engineering at ETSIIT (University of Granada), complemented by additional training in modern software development.',
@@ -1211,8 +1215,8 @@ const PORTFOLIO_TREE = {
     title_en: 'EXPERIENCE',
     subtitle: 'Trayectoria profesional y experiencia en entornos de ingeniería',
     subtitle_en: 'Professional background and engineering experience',
-    coords: { x: 77, y: 30 },
-    hubCoords: { x: 50, y: 25 },
+    coords: { x: 77, y: 32 },
+    hubCoords: { x: 50, y: 28 },
     confidential: false,
     summary: 'Trayectoria profesional, prácticas en instituciones y experiencia aplicada en administración de sistemas, automatización de procesos y desarrollo de software.',
     summary_en: 'Professional trajectory, institutional internships, and hands-on experience in systems administration, process automation, and software development.',
@@ -1246,7 +1250,7 @@ const PORTFOLIO_TREE = {
     wip: true,
     subtitle: 'App móvil de práctica de freestyle · Flutter y Dart',
     subtitle_en: 'Mobile freestyle practice app · Flutter and Dart',
-    coords: { x: 23, y: 30 },
+    coords: { x: 23, y: 32 },
     confidential: false,
     summary: 'Aplicación móvil de práctica de freestyle desarrollada con Flutter y Dart, estructurada mediante arquitectura modular, gestión de estado reactiva y compilación multiplataforma.',
     summary_en: 'Mobile freestyle practice application built with Flutter and Dart, structured with a modular architecture, reactive state management, and cross-platform compilation.',
@@ -1262,7 +1266,7 @@ const PORTFOLIO_TREE = {
     title_en: 'PROVER9-MACE4 GUI',
     subtitle: 'Interfaz gráfica en Python para demostración automática de teoremas y modelos finitos',
     subtitle_en: 'Python graphical interface for automated theorem proving and finite model finding',
-    coords: { x: 77, y: 30 },
+    coords: { x: 77, y: 32 },
     confidential: false,
     summary: 'Entorno visual en Python para redactar fórmulas de lógica de primer orden, ejecutar Prover9 y Mace4, inspeccionar demostraciones y contramodelos y gestionar archivos.',
     summary_en: 'Visual Python environment to write first-order logic formulas, run Prover9 and Mace4 engines, inspect proofs and countermodels, and manage project files.',
@@ -1312,11 +1316,12 @@ const PORTFOLIO_TREE = {
     subtitle: 'Granada / Palma del Río (Córdoba)',
     subtitle_en: 'Granada / Palma del Río (Córdoba), Spain',
     coords: { x: 77, y: 70 },
+    hubCoords: { x: 50, y: 50 },
     confidential: false,
     summary: 'Disponible para oportunidades de desarrollo de software e ingeniería de computadores.',
     summary_en: 'Open to software engineering and computer engineering opportunities.',
-    tags: ['Granada', 'Palma del Río', 'Email', 'GitHub'],
-    tags_en: ['Granada', 'Palma del Río', 'Email', 'GitHub'],
+    tags: ['Granada', 'Palma del Río', 'Email', 'GitHub', 'LinkedIn'],
+    tags_en: ['Granada', 'Palma del Río', 'Email', 'GitHub', 'LinkedIn'],
     children: []
   }
 };
@@ -1376,13 +1381,13 @@ function registerExperienceItem(item) {
   }
 }
 
-/* --- FORMACIONES POR DEFECTO (edita o añade aquí para GitHub; period es opcional) --- */
+/* --- FORMACIONES POR DEFECTO --- */
 registerEducationItem({
   id: 'etsiit-ugr',
   code: 'EDU://ETSIIT_UGR',
   title: 'GRADO ING. INFORMÁTICA · UGR',
   title_en: 'B.SC. COMPUTER SCIENCE · UGR',
-  period: '', // Opcional: ej. 'Sep 2022 - Sep 2026'
+  period: '',
   subtitle: 'Especialidad en Ingeniería de Computadores · ETSIIT Granada',
   subtitle_en: 'Computer Engineering Track · ETSIIT Granada',
   summary: 'Grado completado en la Escuela Técnica Superior de Ingenierías Informática y de Telecomunicación (Universidad de Granada), con especialidad en Ingeniería de Computadores y TFG defendido.',
@@ -1396,7 +1401,7 @@ registerEducationItem({
   code: 'EDU://BIG_SCHOOL',
   title: 'BIG SCHOOL & ESPECIALIZACIÓN',
   title_en: 'BIG SCHOOL & SPECIALIZATION',
-  period: '', // Opcional: ej. 'Ene 2026 - Jun 2026'
+  period: '',
   subtitle: 'Formación complementaria en desarrollo y arquitectura de software',
   subtitle_en: 'Complementary training in software development and architecture',
   summary: 'Formación adicional orientada a desarrollo de aplicaciones, buenas prácticas de programación y resolución de problemas técnicos.',
@@ -1405,13 +1410,13 @@ registerEducationItem({
   tags_en: ['BIG school', 'Software', 'Development']
 });
 
-/* --- EXPERIENCIAS POR DEFECTO (edita o añade aquí para GitHub; period es opcional) --- */
+/* --- EXPERIENCIAS POR DEFECTO --- */
 registerExperienceItem({
   id: 'practicas-ugr',
   code: 'EXP://GABPSICO_UGR',
   title: 'PRÁCTICAS EXTRACURRICULARES · GABINETE PSICOPEDAGÓGICO (UGR)',
   title_en: 'EXTRACURRICULAR INTERNSHIP · PSYCHOPEDAGOGICAL OFFICE (UGR)',
-  period: '', // Opcional: ej. 'Jun 2026 - Jul 2026'
+  period: '',
   subtitle: 'Gabinete Psicopedagógico de la Universidad de Granada · Sistemas y Automatización en Python',
   subtitle_en: 'Psychopedagogical Office of the University of Granada · Systems & Python Automation',
   summary: 'Prácticas extracurriculares realizadas en el Gabinete Psicopedagógico de la Universidad de Granada (UGR), encargándome del mantenimiento de servidores y bases de datos (Linux, MariaDB, Apache) y del desarrollo de scripts en Python para automatizar el procesamiento de encuestas y la generación de informes.',
@@ -1422,17 +1427,17 @@ registerExperienceItem({
 
 function computeAutoRowCoords(index, total) {
   if (total <= 1) return { x: 50, y: 63 };
-  if (total === 2) return { x: index === 0 ? 28 : 72, y: 62 };
+  if (total === 2) return { x: index === 0 ? 28 : 72, y: 63 };
   if (total === 3) {
     const xs = [20, 50, 80];
-    return { x: xs[index], y: 62 };
+    return { x: xs[index], y: 63 };
   }
   const cols = 2;
   const row = Math.floor(index / cols);
   const col = index % cols;
   return {
     x: col === 0 ? 28 : 72,
-    y: Math.min(82, 54 + row * 24)
+    y: Math.min(80, 58 + row * 20)
   };
 }
 
@@ -2700,12 +2705,12 @@ function renderScene(nodeId) {
     .filter(Boolean);
 
   const spreadPresets = [
-    { x: 28, y: 33 },
-    { x: 72, y: 33 },
-    { x: 29, y: 67 },
-    { x: 71, y: 67 },
-    { x: 50, y: 27 },
-    { x: 50, y: 71 }
+    { x: 26, y: 34 },
+    { x: 74, y: 34 },
+    { x: 27, y: 72 },
+    { x: 73, y: 72 },
+    { x: 50, y: 30 },
+    { x: 50, y: 74 }
   ];
 
   const isNodeCensored = Boolean(node.confidential && !isDevMode);
@@ -2713,7 +2718,9 @@ function renderScene(nodeId) {
   let html = '';
 
   const centerX = node.hubCoords ? node.hubCoords.x : 50;
-  const centerY = node.hubCoords ? node.hubCoords.y : (childNodes.length > 0 ? 49 : 29);
+  const centerY = node.hubCoords
+    ? Math.max(30, node.hubCoords.y)
+    : (childNodes.length > 0 ? 50 : 31);
 
   const nodeTitle = getNodeText(node, 'title');
   const nodeSubtitle = getNodeText(node, 'subtitle');
@@ -2800,9 +2807,9 @@ function renderScene(nodeId) {
                 <div class="flex flex-wrap gap-1 mt-2.5">
                   ${childTags.map((tg) => `<span class="px-1.5 py-0.5 text-[10px] rounded border border-emerald-400/30 bg-emerald-950/65 text-emerald-200">${escapeHtml(tg)}</span>`).join('')}
                 </div>
-                ${singleFile ? renderInlineAnchoredAttachment(singleFile, childCensored) : ''}
               `
           }
+          ${singleFile ? renderInlineAnchoredAttachment(singleFile, childCensored) : ''}
         </div>
       `;
       return;
@@ -2847,7 +2854,7 @@ function renderScene(nodeId) {
       html += `
         <div class="scattered-node free-card rounded-xl p-2.5 w-[min(84vw,360px)]"
              data-drag-key="restricted-doc"
-             style="${nodeStyle(node.id, 'restricted-doc', 50, 67)}">
+             style="${nodeStyle(node.id, 'restricted-doc', 50, 68)}">
           <div class="restricted-preview-shell">
             ${renderBlurredDocumentSkeleton()}
             ${renderPaywallOverlay(nodeTitle, t('lockedDocDesc'))}
@@ -2860,7 +2867,7 @@ function renderScene(nodeId) {
         const col = i % cols;
         const inRow = Math.min(cols, attached.length - row * cols);
         const defX = ((col + 1) * 100) / (inRow + 1);
-        const defY = Math.min(84, 67 + row * 14 + (col % 2) * 3);
+        const defY = Math.min(82, 68 + row * 12 + (col % 2) * 2);
         const key = `file:${m.id}`;
         const style = nodeStyle(node.id, key, defX, defY);
 
@@ -2912,8 +2919,8 @@ let suppressClickUntil = 0;
 
 function nodeStyle(sceneId, key, defX, defY) {
   const s = layoutState[`${sceneId}|${key}`];
-  const x = s ? s.x : defX;
-  const y = s ? s.y : defY;
+  const x = clampNum(s ? s.x : defX, 8, 92);
+  const y = clampNum(s ? s.y : defY, 24, 88);
   const z = s && s.z ? ` z-index:${s.z};` : '';
   return `left:${x}%; top:${y}%;${z}`;
 }
@@ -2984,8 +2991,8 @@ function onDragMove(e) {
   const left = dragState.baseLeft + dx / scale;
   const top = dragState.baseTop + dy / scale;
 
-  dragState.x = clampNum((left / stage.clientWidth) * 100, 4, 96);
-  dragState.y = clampNum((top / stage.clientHeight) * 100, 10, 92);
+  dragState.x = clampNum((left / stage.clientWidth) * 100, 8, 92);
+  dragState.y = clampNum((top / stage.clientHeight) * 100, 24, 88);
 
   dragState.el.style.left = `${dragState.x}%`;
   dragState.el.style.top = `${dragState.y}%`;

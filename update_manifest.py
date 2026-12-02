@@ -20,6 +20,8 @@ IMAGE_EXTS = {".jpg", ".jpeg", ".png", ".webp", ".gif", ".avif", ".bmp", ".svg"}
 VIDEO_EXTS = {".mp4", ".webm", ".ogg", ".ogv", ".mov", ".m4v"}
 PDF_EXTS = {".pdf"}
 
+IGNORED_TOP_DIRS = {"fonts"}
+
 # Nodos válidos del portfolio: si colocas archivos en `assets/<node_id>/...`
 # se asociarán automáticamente a ese nodo además de aparecer en el fondo.
 VALID_NODE_IDS = {
@@ -33,6 +35,11 @@ VALID_NODE_IDS = {
     "curriculum",
     "contacto",
 }
+
+
+def is_valid_node_id(name: str) -> bool:
+    n = name.lower()
+    return n in VALID_NODE_IDS or n.startswith(("edu_", "exp_"))
 
 
 def detect_kind(path: Path) -> str | None:
@@ -55,10 +62,16 @@ def scan_assets(assets_dir: Path, project_root: Path) -> list[dict]:
     for file_path in sorted(assets_dir.rglob("*"), key=lambda p: p.as_posix().lower()):
         if not file_path.is_file():
             continue
-        # Ignorar archivos ocultos y el propio manifest.json
-        if any(part.startswith(".") for part in file_path.relative_to(assets_dir).parts):
+
+        rel_from_assets = file_path.relative_to(assets_dir)
+        parts = rel_from_assets.parts
+
+        # Ignorar archivos ocultos, manifest.json y carpetas internas como fonts/
+        if any(part.startswith(".") for part in parts):
             continue
         if file_path.name.lower() == "manifest.json":
+            continue
+        if parts and parts[0].lower() in IGNORED_TOP_DIRS:
             continue
 
         kind = detect_kind(file_path)
@@ -66,7 +79,6 @@ def scan_assets(assets_dir: Path, project_root: Path) -> list[dict]:
             continue
 
         rel_from_root = file_path.relative_to(project_root).as_posix()
-        rel_from_assets = file_path.relative_to(assets_dir)
 
         entry: dict = {
             "name": file_path.name,
@@ -75,14 +87,12 @@ def scan_assets(assets_dir: Path, project_root: Path) -> list[dict]:
         }
 
         # Si el archivo está dentro de una subcarpeta con el ID de un nodo, enlazarlo
-        if len(rel_from_assets.parts) > 1:
-            candidate_node = rel_from_assets.parts[0].lower()
-            if candidate_node in VALID_NODE_IDS:
-                entry["nodeId"] = candidate_node
+        if len(parts) > 1 and is_valid_node_id(parts[0]):
+            entry["nodeId"] = parts[0].lower()
 
-        # Si el nombre contiene "_confidencial" o está en una subcarpeta "restringido"
-        lower_parts = [p.lower() for p in rel_from_assets.parts]
-        if "restringido" in lower_parts or "confidencial" in file_path.stem.lower():
+        # Si el nombre contiene "confidencial" o está en una carpeta "restringido" / "confidencial"
+        lower_parts = [p.lower() for p in parts]
+        if any(flag in lower_parts for flag in ("restringido", "confidencial")) or "confidencial" in file_path.stem.lower():
             entry["confidential"] = True
 
         entries.append(entry)

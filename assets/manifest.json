@@ -20,34 +20,38 @@
     "kind": "pdf"
   },
   {
-    "name": "demo_prover9mace4.mp4",
-    "path": "assets/demo_prover9mace4.mp4",
-    "kind": "video"
-  },
-  {
     "name": "demo_prover9mace4_fondo.mp4",
     "path": "assets/demo_prover9mace4_fondo.mp4",
     "kind": "video"
   },
   {
-    "name": "gesture-glove-bg.mp4",
-    "path": "assets/gesture-glove-bg.mp4",
-    "kind": "video"
+    "name": "demo.mp4",
+    "path": "assets/gesture-glove/demo.mp4",
+    "kind": "video",
+    "nodeId": "gesture-glove"
   },
   {
-    "name": "prueba-rotombot.mp4",
-    "path": "assets/prueba-rotombot.mp4",
-    "kind": "video"
+    "name": "demo.mp4",
+    "path": "assets/prover9-mace4/demo.mp4",
+    "kind": "video",
+    "nodeId": "prover9-mace4"
   },
   {
-    "name": "Resguardo T�tulo.pdf",
-    "path": "assets/Resguardo T�tulo.pdf",
+    "name": "Resguardo Titulo.pdf",
+    "path": "assets/Resguardo Titulo.pdf",
     "kind": "pdf"
   },
   {
-    "name": "rotom-largo.mp4",
-    "path": "assets/rotom-largo.mp4",
-    "kind": "video"
+    "name": "demo.mp4",
+    "path": "assets/rotombot/demo.mp4",
+    "kind": "video",
+    "nodeId": "rotombot"
+  },
+  {
+    "name": "modelo_3d.mp4",
+    "path": "assets/rotombot/modelo_3d.mp4",
+    "kind": "video",
+    "nodeId": "rotombot"
   },
   {
     "name": "TFG_Antonio_Jose_Parras_Flores.pdf",

@@ -175,10 +175,18 @@
   }
 
   .scattered-node:hover {
-    transform: translate(-50%, -50%) scale(1.05);
+    transform: translate(-50%, -50%) scale(1.04);
     border-color: var(--phosphor);
     background: rgba(7, 32, 17, 0.96);
     box-shadow: 0 0 26px rgba(57, 255, 122, 0.3), inset 0 0 16px rgba(57, 255, 122, 0.14);
+  }
+
+  .scattered-node.pinned-node {
+    cursor: grab;
+  }
+
+  .scattered-node.pinned-node:hover {
+    transform: translate(-50%, -50%) scale(1.015);
   }
 
   .scattered-node.hub-node {
@@ -225,7 +233,7 @@
     border-radius: 0.5rem;
     border: 1px solid rgba(251, 191, 36, 0.45);
     background: #030e08;
-    min-height: 190px;
+    min-height: 170px;
   }
 
   .restricted-blur-layer {
@@ -246,7 +254,7 @@
     align-items: center;
     justify-content: center;
     text-align: center;
-    padding: 1rem;
+    padding: 0.85rem;
     background: linear-gradient(
       180deg,
       rgba(2, 10, 6, 0.42) 0%,
@@ -442,11 +450,11 @@
               <option value="prover9-mace4">Prover9-Mace4 GUI (Python)</option>
               <option value="gesture-glove">GestureGlove (ESP32 / C++)</option>
               <option value="rotombot">Rotombot (Arduino / C++)</option>
-              <option value="etsiit-ugr">ETSIIT UGR &amp; TFG</option>
-              <option value="big-school">BIG school</option>
-              <option value="practicas-ugr">Prácticas UGR (Experiencia)</option>
+              <option value="etsiit-ugr">ETSIIT UGR &amp; TFG (máx. 1 archivo)</option>
+              <option value="big-school">BIG school (máx. 1 archivo)</option>
+              <option value="practicas-ugr">Prácticas Gabinete Psicopedagógico UGR (máx. 1 archivo)</option>
               <option value="curriculum">Currículum (restringido)</option>
-              <option value="contacto">Canales &amp; Ubicación</option>
+              <option value="contacto">Contacto &amp; Enlaces</option>
             </select>
           </div>
           <div>
@@ -479,6 +487,21 @@
           </button>
         </div>
 
+        <!-- Gestor de enlaces para BR://CONTACTO -->
+        <div class="p-3.5 rounded-lg border border-emerald-400/30 bg-black/45 space-y-3">
+          <div class="flex items-center justify-between">
+            <span id="lblContactLinksTitle" class="font-bold text-[#39ff7a] tracking-wider">ENLACES DE CONTACTO (BR://CONTACTO)</span>
+          </div>
+          <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
+            <input id="newContactLabel" type="text" placeholder="Etiqueta (ej. LinkedIn)" class="px-2.5 py-1.5 rounded bg-[#071e10] border border-emerald-400/35 text-emerald-100 outline-none" />
+            <input id="newContactUrl" type="text" placeholder="https://... o mailto:..." class="sm:col-span-2 px-2.5 py-1.5 rounded bg-[#071e10] border border-emerald-400/35 text-emerald-100 outline-none" />
+          </div>
+          <button id="btnAddContactLink" type="button" onclick="addContactLinkFromModal()" class="px-3 py-1.5 rounded border border-[#39ff7a] bg-emerald-400/15 text-[#39ff7a] font-bold text-[11px] hover:bg-emerald-400/25 cursor-pointer">
+            + AÑADIR ENLACE DE CONTACTO
+          </button>
+          <div id="contactLinksEditorList" class="space-y-1.5"></div>
+        </div>
+
         <div id="vaultItemsList" class="space-y-2"></div>
       </div>
     </div>
@@ -486,8 +509,8 @@
 
 <script>
 /* ============================================================================
-   0. MOTOR DE AUDIO CRT (MÚSICA AMBIENTAL GENERATIVA + EFECTOS DE INTERACCIÓN)
-   - Funciona sin archivos externos vía Web Audio API
+   0. MOTOR DE AUDIO CRT (SINTONÍA RETRO LUMINOSA + EFECTOS DE INTERACCIÓN)
+   - Arpegio chip/pad cálido y luminoso en Do mayor 9ª (Cmaj9 / Fmaj7)
    - Si existe assets/bgm.mp3 en tu repo, lo reproduce automáticamente en bucle
    ============================================================================ */
 const soundEngine = {
@@ -498,7 +521,8 @@ const soundEngine = {
   sfxGain: null,
   bgmStarted: false,
   customAudioEl: null,
-  chimeTimer: null,
+  arpTimer: null,
+  arpStep: 0,
   lastHoverTs: 0,
   ducked: false
 };
@@ -522,7 +546,6 @@ function ensureAudioContext() {
     if (!AudioCtx) return null;
     const ctx = new AudioCtx();
 
-    // Compresor suave para subir volumen sin distorsionar
     const compressor = ctx.createDynamicsCompressor();
     compressor.threshold.setValueAtTime(-16, ctx.currentTime);
     compressor.knee.setValueAtTime(12, ctx.currentTime);
@@ -532,7 +555,7 @@ function ensureAudioContext() {
     compressor.connect(ctx.destination);
 
     const master = ctx.createGain();
-    master.gain.value = 1.0; // Antes: 0.85
+    master.gain.value = 1.0;
     master.connect(compressor);
 
     const bgm = ctx.createGain();
@@ -540,7 +563,7 @@ function ensureAudioContext() {
     bgm.connect(master);
 
     const sfx = ctx.createGain();
-    sfx.gain.value = 1.0; // Antes: 0.9
+    sfx.gain.value = 1.0;
     sfx.connect(master);
 
     soundEngine.ctx = ctx;
@@ -560,7 +583,6 @@ async function startAmbientBgm() {
   if (!ctx) return;
   soundEngine.bgmStarted = true;
 
-  // Comprobar si existe un assets/bgm.mp3 personalizado en el repositorio
   let hasCustomTrack = false;
   try {
     const headRes = await fetch('assets/bgm.mp3', { method: 'HEAD' });
@@ -572,92 +594,103 @@ async function startAmbientBgm() {
   if (hasCustomTrack) {
     const audio = new Audio('assets/bgm.mp3');
     audio.loop = true;
-    audio.volume = soundEngine.ducked ? 0.15 : 0.55;
+    audio.volume = soundEngine.ducked ? 0.14 : 0.48;
     audio.play().catch(() => {});
     soundEngine.customAudioEl = audio;
     return;
   }
 
-  // Sintetizador ambiental CRT (acorde D-minor9 cálido filtrado + LFO + destellos pentatónicos)
+  // Música retro luminosa estilo consola/computador clásico (progresión Cmaj9 -> Fmaj7 -> Am7 -> G6)
   const now = ctx.currentTime;
   const filter = ctx.createBiquadFilter();
   filter.type = 'lowpass';
-  filter.frequency.setValueAtTime(520, now);
-  filter.Q.setValueAtTime(1.8, now);
+  filter.frequency.setValueAtTime(1450, now);
+  filter.Q.setValueAtTime(0.9, now);
   filter.connect(soundEngine.bgmGain);
 
-  // LFO lento modulando el filtro para respiración orgánica
-  const lfo = ctx.createOscillator();
-  const lfoGain = ctx.createGain();
-  lfo.type = 'sine';
-  lfo.frequency.setValueAtTime(0.09, now);
-  lfoGain.gain.setValueAtTime(115, now);
-  lfo.connect(lfoGain);
-  lfoGain.connect(filter.frequency);
-  lfo.start(now);
-
-  // Voces armónicas suaves (D2, A2, E3, F3) + ligero zumbido de tubo CRT (55Hz)
-  const voices = [
-    { freq: 73.42, type: 'triangle', gain: 0.22, detune: -4 },
-    { freq: 110.00, type: 'sine', gain: 0.20, detune: 3 },
-    { freq: 164.81, type: 'triangle', gain: 0.13, detune: -5 },
-    { freq: 174.61, type: 'sine', gain: 0.11, detune: 4 },
-    { freq: 55.00, type: 'sine', gain: 0.08, detune: 0 }
-  ];
-
-  voices.forEach((v) => {
-    const osc = ctx.createOscillator();
-    const g = ctx.createGain();
-    osc.type = v.type;
-    osc.frequency.setValueAtTime(v.freq, now);
-    osc.detune.setValueAtTime(v.detune, now);
-    g.gain.setValueAtTime(v.gain, now);
-    osc.connect(g);
-    g.connect(filter);
-    osc.start(now);
-  });
-
-  // Fade-in suave
-  const targetBgm = soundEngine.ducked ? 0.07 : 0.28;
+  const targetBgm = soundEngine.ducked ? 0.06 : 0.22;
   soundEngine.bgmGain.gain.cancelScheduledValues(now);
   soundEngine.bgmGain.gain.setValueAtTime(0.0001, now);
-  soundEngine.bgmGain.gain.exponentialRampToValueAtTime(targetBgm, now + 1.8);
+  soundEngine.bgmGain.gain.exponentialRampToValueAtTime(targetBgm, now + 0.9);
 
-  // Notas ambientales esporádicas en escala D-Dorian
-  const scale = [293.66, 329.63, 349.23, 440.00, 523.25, 587.33, 659.25];
-  const scheduleNextChime = () => {
-    const delay = 3600 + Math.random() * 4800;
-    soundEngine.chimeTimer = setTimeout(() => {
-      if (soundEngine.enabled && soundEngine.ctx && soundEngine.ctx.state === 'running' && !document.hidden) {
-        const cNow = soundEngine.ctx.currentTime;
-        const note = scale[Math.floor(Math.random() * scale.length)];
-        const osc = soundEngine.ctx.createOscillator();
-        const g = soundEngine.ctx.createGain();
-        osc.type = 'sine';
-        osc.frequency.setValueAtTime(note, cNow);
-        g.gain.setValueAtTime(0.0001, cNow);
-        g.gain.exponentialRampToValueAtTime(0.032, cNow + 0.18);
-        g.gain.exponentialRampToValueAtTime(0.0001, cNow + 2.4);
-        osc.connect(g);
-        g.connect(soundEngine.bgmGain);
-        osc.start(cNow);
-        osc.stop(cNow + 2.5);
+  // Secuencia de acordes luminosos (frecuencias en Hz)
+  const chords = [
+    { bass: 130.81, notes: [261.63, 329.63, 392.00, 493.88, 587.33] }, // Cmaj9
+    { bass: 174.61, notes: [261.63, 349.23, 440.00, 523.25, 659.25] }, // Fmaj9
+    { bass: 110.00, notes: [261.63, 329.63, 392.00, 493.88, 659.25] }, // Am9
+    { bass: 196.00, notes: [246.94, 293.66, 392.00, 493.88, 587.33] }  // G6
+  ];
+
+  const triggerStep = () => {
+    if (soundEngine.enabled && soundEngine.ctx && soundEngine.ctx.state === 'running' && !document.hidden) {
+      const t = soundEngine.ctx.currentTime;
+      const stepInChord = soundEngine.arpStep % 8;
+      const chordIdx = Math.floor(soundEngine.arpStep / 8) % chords.length;
+      const chord = chords[chordIdx];
+
+      // Bajo suave al inicio de cada compás
+      if (stepInChord === 0) {
+        const bassOsc = soundEngine.ctx.createOscillator();
+        const bassGain = soundEngine.ctx.createGain();
+        bassOsc.type = 'triangle';
+        bassOsc.frequency.setValueAtTime(chord.bass, t);
+        bassGain.gain.setValueAtTime(0.0001, t);
+        bassGain.gain.exponentialRampToValueAtTime(0.16, t + 0.08);
+        bassGain.gain.exponentialRampToValueAtTime(0.0001, t + 2.9);
+        bassOsc.connect(bassGain);
+        bassGain.connect(filter);
+        bassOsc.start(t);
+        bassOsc.stop(t + 3.0);
       }
-      scheduleNextChime();
-    }, delay);
+
+      // Arpegio melódico luminoso con timbre tipo campana/chip retro
+      const pattern = [0, 1, 2, 3, 4, 3, 2, 1];
+      const noteFreq = chord.notes[pattern[stepInChord]];
+
+      const osc = soundEngine.ctx.createOscillator();
+      const harm = soundEngine.ctx.createOscillator();
+      const env = soundEngine.ctx.createGain();
+
+      osc.type = 'triangle';
+      osc.frequency.setValueAtTime(noteFreq, t);
+
+      harm.type = 'sine';
+      harm.frequency.setValueAtTime(noteFreq * 2, t);
+
+      const harmGain = soundEngine.ctx.createGain();
+      harmGain.gain.setValueAtTime(0.18, t);
+
+      env.gain.setValueAtTime(0.0001, t);
+      env.gain.exponentialRampToValueAtTime(0.11, t + 0.025);
+      env.gain.exponentialRampToValueAtTime(0.0001, t + 0.65);
+
+      osc.connect(env);
+      harm.connect(harmGain);
+      harmGain.connect(env);
+      env.connect(filter);
+
+      osc.start(t);
+      harm.start(t);
+      osc.stop(t + 0.7);
+      harm.stop(t + 0.7);
+
+      soundEngine.arpStep++;
+    }
+    soundEngine.arpTimer = setTimeout(triggerStep, 430);
   };
-  scheduleNextChime();
+
+  triggerStep();
 }
 
 function setBgmDucked(isDucked) {
   soundEngine.ducked = isDucked;
   if (!soundEngine.enabled) return;
   if (soundEngine.customAudioEl) {
-    soundEngine.customAudioEl.volume = isDucked ? 0.15 : 0.55;
+    soundEngine.customAudioEl.volume = isDucked ? 0.14 : 0.48;
   }
   if (soundEngine.ctx && soundEngine.bgmGain) {
     const now = soundEngine.ctx.currentTime;
-    const target = isDucked ? 0.07 : 0.28;
+    const target = isDucked ? 0.06 : 0.22;
     soundEngine.bgmGain.gain.cancelScheduledValues(now);
     soundEngine.bgmGain.gain.setTargetAtTime(target, now, 0.25);
   }
@@ -676,7 +709,7 @@ function toggleAudio() {
       if (soundEngine.customAudioEl) soundEngine.customAudioEl.play().catch(() => {});
       if (soundEngine.ctx && soundEngine.bgmGain) {
         const now = soundEngine.ctx.currentTime;
-        soundEngine.bgmGain.gain.setTargetAtTime(soundEngine.ducked ? 0.014 : 0.065, now, 0.2);
+        soundEngine.bgmGain.gain.setTargetAtTime(soundEngine.ducked ? 0.06 : 0.22, now, 0.2);
       }
     }
     playSfx('click');
@@ -875,7 +908,6 @@ function setupAudioListeners() {
   window.addEventListener('pointerdown', unlockOnce, { passive: true });
   window.addEventListener('keydown', unlockOnce, { passive: true });
 
-  // Sonido sutil al pasar el cursor sobre nodos o botones interactivos
   let lastHoveredEl = null;
   document.addEventListener('pointerover', (e) => {
     const target = e.target.closest('.scattered-node, header button, .door-key');
@@ -900,15 +932,18 @@ const I18N = {
     resetLayoutTitle: 'Recolocar los cuadros de esta pantalla',
     langTitle: 'Switch to English',
     statusHint: 'CLIC EN UN NODO PARA INMERSIÓN · ARRASTRA LOS CUADROS · [ESC] PARA ASCENDER',
-    branches: 'RAMAS',
     activeLeaf: 'HOJA_ACTIVA',
     restrictedNode: 'NODO RESTRINGIDO',
     restrictedBadge: 'RESTRINGIDO',
     confidentialBadge: 'CONFIDENCIAL',
     openAction: '▸ ABRIR',
-    subLabel: 'SUB',
+    pinnedBadge: 'FICHA_FIJA',
+    wipBadge: 'W.I.P. · EN DESARROLLO',
     fullscreen: 'PANTALLA COMPLETA',
     manageBtn: '+ GESTIONAR',
+    attachSingleBtn: '+ ARCHIVO (MÁX. 1)',
+    replaceSingleBtn: '↻ CAMBIAR ARCHIVO',
+    removeSingleBtn: 'QUITAR',
     cvCta: '▸ CLIC AQUÍ · CURRÍCULUM [ACCESO RESTRINGIDO]',
     restrictedSummaryPre: 'Contenido bajo acceso restringido. Solicita la versión completa en ',
     restrictedCardHint: '[ACCESO RESTRINGIDO · VER VISTA PREVIA]',
@@ -933,6 +968,9 @@ const I18N = {
     markNodeConfLabel: 'MARCAR NODO ENTERO COMO CONFIDENCIAL',
     nodeSummaryLabel: 'RESUMEN DEL NODO',
     saveNodeBtn: 'GUARDAR CAMBIOS DEL NODO',
+    contactLinksTitle: 'ENLACES DE CONTACTO (BR://CONTACTO)',
+    addContactLinkBtn: '+ AÑADIR ENLACE DE CONTACTO',
+    contactChannelsHeading: 'CANALES DIRECTOS',
     emptyVault: 'No hay archivos guardados en IndexedDB todavía.',
     branchLabel: 'RAMA',
     publicLabel: 'PÚBLICO',
@@ -945,15 +983,18 @@ const I18N = {
     resetLayoutTitle: 'Reset card positions on this screen',
     langTitle: 'Cambiar a Español',
     statusHint: 'CLICK A NODE TO DIVE IN · DRAG CARDS · [ESC] TO ASCEND',
-    branches: 'BRANCHES',
     activeLeaf: 'ACTIVE_LEAF',
     restrictedNode: 'RESTRICTED NODE',
     restrictedBadge: 'RESTRICTED',
     confidentialBadge: 'CONFIDENTIAL',
     openAction: '▸ OPEN',
-    subLabel: 'SUB',
+    pinnedBadge: 'PINNED_CARD',
+    wipBadge: 'W.I.P. · IN DEVELOPMENT',
     fullscreen: 'FULLSCREEN',
     manageBtn: '+ MANAGE',
+    attachSingleBtn: '+ FILE (MAX 1)',
+    replaceSingleBtn: '↻ REPLACE FILE',
+    removeSingleBtn: 'REMOVE',
     cvCta: '▸ CLICK HERE · CURRICULUM VITAE [RESTRICTED ACCESS]',
     restrictedSummaryPre: 'Restricted content. Request the full version at ',
     restrictedCardHint: '[RESTRICTED ACCESS · VIEW PREVIEW]',
@@ -978,6 +1019,9 @@ const I18N = {
     markNodeConfLabel: 'MARK ENTIRE NODE AS CONFIDENTIAL',
     nodeSummaryLabel: 'NODE SUMMARY',
     saveNodeBtn: 'SAVE NODE CHANGES',
+    contactLinksTitle: 'CONTACT LINKS (BR://CONTACTO)',
+    addContactLinkBtn: '+ ADD CONTACT LINK',
+    contactChannelsHeading: 'DIRECT CHANNELS',
     emptyVault: 'No files stored in IndexedDB yet.',
     branchLabel: 'BRANCH',
     publicLabel: 'PUBLIC',
@@ -1042,7 +1086,9 @@ function applyStaticLanguageUI() {
     lblNodeConfig: 'nodeConfigTitle',
     lblMarkNodeConf: 'markNodeConfLabel',
     lblNodeSummary: 'nodeSummaryLabel',
-    btnSaveNodeEdits: 'saveNodeBtn'
+    btnSaveNodeEdits: 'saveNodeBtn',
+    lblContactLinksTitle: 'contactLinksTitle',
+    btnAddContactLink: 'addContactLinkBtn'
   };
   Object.entries(mapIds).forEach(([elId, key]) => {
     const el = document.getElementById(elId);
@@ -1056,6 +1102,7 @@ function toggleLanguage() {
   localStorage.setItem('crt_portfolio_lang', currentLang);
   applyStaticLanguageUI();
   renderVaultList();
+  renderContactLinksEditor();
   renderScene(currentNodeId);
 }
 
@@ -1064,6 +1111,95 @@ function toggleLanguage() {
    ============================================================================ */
 const DEV_PIN = '6451';
 const CONTACT_EMAIL = 'antoniojpaflor@gmail.com';
+const CONTACT_LINKS_STORAGE_KEY = 'crt_portfolio_contact_links_v1';
+
+const DEFAULT_CONTACT_LINKS = [
+  { id: 'email', label: 'EMAIL // antoniojpaflor@gmail.com', url: `mailto:${CONTACT_EMAIL}` },
+  { id: 'github', label: 'GITHUB // @antonioparras', url: 'https://github.com/' }
+];
+
+let contactLinks = loadContactLinks();
+
+function loadContactLinks() {
+  try {
+    const raw = localStorage.getItem(CONTACT_LINKS_STORAGE_KEY);
+    if (raw) {
+      const parsed = JSON.parse(raw);
+      if (Array.isArray(parsed) && parsed.length > 0) return parsed;
+    }
+  } catch (_) {}
+  return [...DEFAULT_CONTACT_LINKS];
+}
+
+function saveContactLinks() {
+  try {
+    localStorage.setItem(CONTACT_LINKS_STORAGE_KEY, JSON.stringify(contactLinks));
+  } catch (_) {}
+}
+
+function normalizeContactUrl(rawUrl) {
+  const trimmed = String(rawUrl || '').trim();
+  if (!trimmed) return '';
+  if (/^(mailto:|tel:|https?:\/\/)/i.test(trimmed)) return trimmed;
+  if (trimmed.includes('@') && !trimmed.includes('/')) return `mailto:${trimmed}`;
+  return `https://${trimmed}`;
+}
+
+function addContactLinkFromModal() {
+  if (!isDevMode) return;
+  const labelInput = document.getElementById('newContactLabel');
+  const urlInput = document.getElementById('newContactUrl');
+  const label = (labelInput.value || '').trim();
+  const url = normalizeContactUrl(urlInput.value);
+  if (!label || !url) {
+    playSfx('denied');
+    return;
+  }
+  playSfx('click');
+  contactLinks.push({
+    id: `lnk_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
+    label,
+    url
+  });
+  saveContactLinks();
+  labelInput.value = '';
+  urlInput.value = '';
+  renderContactLinksEditor();
+  renderScene(currentNodeId);
+}
+
+function removeContactLink(linkId) {
+  if (!isDevMode) return;
+  playSfx('click');
+  contactLinks = contactLinks.filter((l) => l.id !== linkId);
+  saveContactLinks();
+  renderContactLinksEditor();
+  renderScene(currentNodeId);
+}
+
+function renderContactLinksEditor() {
+  const list = document.getElementById('contactLinksEditorList');
+  if (!list) return;
+  if (contactLinks.length === 0) {
+    list.innerHTML = `<div class="text-[11px] text-emerald-300/65">Sin enlaces configurados.</div>`;
+    return;
+  }
+  list.innerHTML = contactLinks
+    .map(
+      (lnk) => `
+      <div class="px-2.5 py-1.5 rounded border border-emerald-400/25 bg-black/45 flex items-center justify-between gap-2 text-[11px]">
+        <div class="min-w-0">
+          <span class="font-bold text-[#39ff7a]">${escapeHtml(lnk.label)}</span>
+          <span class="text-emerald-200/70 ml-2 truncate">${escapeHtml(lnk.url)}</span>
+        </div>
+        <button type="button" onclick="removeContactLink('${lnk.id}')" class="px-2 py-0.5 rounded border border-red-400/40 text-red-300 hover:bg-red-500/15 text-[10px] shrink-0 cursor-pointer">
+          ${t('deleteBtn')}
+        </button>
+      </div>
+    `
+    )
+    .join('');
+}
 
 const PORTFOLIO_TREE = {
   root: {
@@ -1109,6 +1245,7 @@ const PORTFOLIO_TREE = {
     subtitle: 'Grado en Ingeniería Informática (Ingeniería de Computadores) y formación complementaria',
     subtitle_en: 'B.Sc. in Computer Science (Computer Engineering) and specialized software training',
     coords: { x: 23, y: 30 },
+    hubCoords: { x: 50, y: 24 },
     confidential: false,
     summary: 'Graduado en Ingeniería Informática con especialidad en Ingeniería de Computadores en la ETSIIT (Universidad de Granada), complementado con formación adicional en desarrollo de software.',
     summary_en: 'Computer Science graduate specializing in Computer Engineering at ETSIIT (University of Granada), complemented by additional training in modern software development.',
@@ -1124,10 +1261,12 @@ const PORTFOLIO_TREE = {
     title_en: 'B.SC. COMPUTER SCIENCE · UGR',
     subtitle: 'Especialidad en Ingeniería de Computadores · ETSIIT Granada',
     subtitle_en: 'Computer Engineering Track · ETSIIT Granada',
-    coords: { x: 22, y: 49 },
+    coords: { x: 28, y: 60 },
+    nonExpandable: true,
+    maxAttachments: 1,
     confidential: false,
-    summary: 'Grado completado en la Escuela Técnica Superior de Ingenierías Informática y de Telecomunicación (Universidad de Granada), con TFG defendido.',
-    summary_en: 'Completed Bachelor’s degree at the School of Computer and Telecommunication Engineering (University of Granada), with defended Bachelor’s Thesis.',
+    summary: 'Grado completado en la Escuela Técnica Superior de Ingenierías Informática y de Telecomunicación (Universidad de Granada), con especialidad en Ingeniería de Computadores y TFG defendido.',
+    summary_en: 'Completed Bachelor’s degree at the School of Computer and Telecommunication Engineering (University of Granada), specializing in Computer Engineering with defended Bachelor’s Thesis.',
     tags: ['Grado Completado', 'Ing. de Computadores', 'TFG'],
     tags_en: ['Completed Degree', 'Computer Engineering', 'B.Sc. Thesis'],
     children: []
@@ -1140,7 +1279,9 @@ const PORTFOLIO_TREE = {
     title_en: 'BIG SCHOOL & SPECIALIZATION',
     subtitle: 'Formación complementaria en desarrollo y arquitectura de software',
     subtitle_en: 'Complementary training in software development and architecture',
-    coords: { x: 78, y: 49 },
+    coords: { x: 72, y: 60 },
+    nonExpandable: true,
+    maxAttachments: 1,
     confidential: false,
     summary: 'Formación adicional orientada a desarrollo de aplicaciones, buenas prácticas de programación y resolución de problemas técnicos.',
     summary_en: 'Additional training focused on application development, clean coding practices, and technical problem solving.',
@@ -1155,30 +1296,33 @@ const PORTFOLIO_TREE = {
     code: 'BR://EXPERIENCIA',
     title: 'EXPERIENCIA',
     title_en: 'EXPERIENCE',
-    subtitle: 'Prácticas y experiencia en entornos reales',
-    subtitle_en: 'Internships and hands-on production environments',
+    subtitle: 'Prácticas en el Gabinete Psicopedagógico de la Universidad de Granada',
+    subtitle_en: 'Internship at the Psychopedagogical Office of the University of Granada',
     coords: { x: 77, y: 30 },
+    hubCoords: { x: 50, y: 25 },
     confidential: false,
-    summary: 'Experiencia en mantenimiento de servidores y bases de datos y en automatización con scripts en Python, sobre Linux, MariaDB y Apache.',
-    summary_en: 'Hands-on experience in server and database maintenance as well as Python scripting automation on Linux, MariaDB, and Apache stacks.',
-    tags: ['Linux', 'MariaDB', 'Apache', 'Python'],
-    tags_en: ['Linux', 'MariaDB', 'Apache', 'Python'],
+    summary: 'Experiencia en el Gabinete Psicopedagógico de la Universidad de Granada (UGR): mantenimiento de servidores y bases de datos, y automatización de informes con scripts en Python.',
+    summary_en: 'Experience at the Psychopedagogical Office of the University of Granada (UGR): server and database maintenance, plus report automation using Python scripts.',
+    tags: ['Gabinete Psicopedagógico UGR', 'Python', 'Linux / MariaDB'],
+    tags_en: ['Psychopedagogical Office UGR', 'Python', 'Linux / MariaDB'],
     children: ['practicas-ugr']
   },
   'practicas-ugr': {
     id: 'practicas-ugr',
     parent: 'experiencia',
-    code: 'EXP://PRACTICAS_UGR',
-    title: 'PRÁCTICAS EXTRACURRICULARES · UGR',
-    title_en: 'EXTRACURRICULAR INTERNSHIP · UGR',
-    subtitle: 'Mantenimiento de servidores y bases de datos, y scripting en Python',
-    subtitle_en: 'Server & database maintenance, and Python automation scripting',
-    coords: { x: 50, y: 78 },
+    code: 'EXP://GABPSICO_UGR',
+    title: 'PRÁCTICAS EXTRACURRICULARES · GABINETE PSICOPEDAGÓGICO (UGR)',
+    title_en: 'EXTRACURRICULAR INTERNSHIP · PSYCHOPEDAGOGICAL OFFICE (UGR)',
+    subtitle: 'Gabinete Psicopedagógico de la Universidad de Granada · Sistemas y Automatización en Python',
+    subtitle_en: 'Psychopedagogical Office of the University of Granada · Systems & Python Automation',
+    coords: { x: 50, y: 63 },
+    nonExpandable: true,
+    maxAttachments: 1,
     confidential: false,
-    summary: 'Prácticas extracurriculares en la Universidad de Granada trabajando con Linux, MariaDB y Apache: mantenimiento de servidores y bases de datos y desarrollo de scripts en Python.',
-    summary_en: 'Extracurricular internship at the University of Granada working with Linux, MariaDB, and Apache: server and database maintenance plus custom Python scripting.',
-    tags: ['Linux', 'MariaDB', 'Apache', 'Python'],
-    tags_en: ['Linux', 'MariaDB', 'Apache', 'Python'],
+    summary: 'Prácticas extracurriculares realizadas en el Gabinete Psicopedagógico de la Universidad de Granada (UGR), encargándome del mantenimiento de servidores y bases de datos (Linux, MariaDB, Apache) y del desarrollo de scripts en Python para automatizar el procesamiento de encuestas y la generación de informes.',
+    summary_en: 'Extracurricular internship at the Psychopedagogical Office of the University of Granada (UGR), responsible for server and database maintenance (Linux, MariaDB, Apache) and developing Python scripts to automate survey data processing and report generation.',
+    tags: ['Gabinete Psicopedagógico UGR', 'Python', 'MariaDB', 'Linux / Apache'],
+    tags_en: ['Psychopedagogical Office UGR', 'Python', 'MariaDB', 'Linux / Apache'],
     children: []
   },
 
@@ -1204,12 +1348,13 @@ const PORTFOLIO_TREE = {
     code: 'PRJ://FREESTYLE_PICA',
     title: 'FREESTYLE PICA',
     title_en: 'FREESTYLE PICA',
+    wip: true,
     subtitle: 'App móvil de entrenamiento de freestyle rap en Flutter y Dart',
     subtitle_en: 'Mobile freestyle rap training app built with Flutter and Dart',
     coords: { x: 23, y: 30 },
     confidential: false,
-    summary: 'Aplicación móvil para entrenar improvisación con modos 100% libre, libre con palabras y formato FMS, detección de rimas asonantes y consonantes y gestión de sesiones.',
-    summary_en: 'Mobile application to practice improvisation featuring 100% free, word-prompted, and FMS battle modes, assonant/consonant rhyme detection, and session management.',
+    summary: 'Aplicación móvil en desarrollo (W.I.P.) para entrenar improvisación con modos 100% libre, libre con palabras y formato FMS, detección de rimas asonantes y consonantes y gestión de sesiones.',
+    summary_en: 'Mobile application currently in development (W.I.P.) to practice improvisation featuring 100% free, word-prompted, and FMS battle modes, assonant/consonant rhyme detection, and session management.',
     tags: ['Flutter', 'Dart', 'Mobile', 'Rimas'],
     tags_en: ['Flutter', 'Dart', 'Mobile', 'Rhymes'],
     children: []
@@ -1269,14 +1414,14 @@ const PORTFOLIO_TREE = {
     code: 'BR://CONTACTO',
     title: 'CONTACTO',
     title_en: 'CONTACT',
-    subtitle: 'Granada / Palma del Río (Córdoba) · GitHub & contacto directo',
-    subtitle_en: 'Granada / Palma del Río (Córdoba) · GitHub & direct contact',
+    subtitle: 'Granada / Palma del Río (Córdoba) · Enlaces directos',
+    subtitle_en: 'Granada / Palma del Río (Córdoba) · Direct links',
     coords: { x: 77, y: 70 },
     confidential: false,
-    summary: `Disponible para oportunidades de desarrollo de software e ingeniería de computadores. Contacto directo: ${CONTACT_EMAIL}.`,
-    summary_en: `Open to software engineering and computer engineering opportunities. Direct contact: ${CONTACT_EMAIL}.`,
-    tags: ['Granada', 'Palma del Río', 'GitHub'],
-    tags_en: ['Granada', 'Palma del Río', 'GitHub'],
+    summary: 'Disponible para oportunidades de desarrollo de software e ingeniería de computadores. Utiliza los enlaces directos para escribirme o revisar mis repositorios.',
+    summary_en: 'Open to software engineering and computer engineering opportunities. Use the direct links below to reach out or explore my repositories.',
+    tags: ['Granada', 'Palma del Río', 'Email', 'GitHub'],
+    tags_en: ['Granada', 'Palma del Río', 'Email', 'GitHub'],
     children: []
   }
 };
@@ -1357,6 +1502,18 @@ async function loadVaultFromDB() {
 
 async function saveVaultItem(item) {
   if (!dbInstance) await openVaultDB();
+  const targetNode = PORTFOLIO_TREE[item.nodeId];
+  // Si el nodo admite máximo 1 archivo, eliminar los anteriores de ese nodo
+  if (targetNode && targetNode.maxAttachments === 1) {
+    const oldOnes = vaultItems.filter((m) => m.nodeId === item.nodeId && m.id !== item.id);
+    for (const old of oldOnes) {
+      await new Promise((resolve) => {
+        const txDel = dbInstance.transaction('media', 'readwrite');
+        txDel.objectStore('media').delete(old.id);
+        txDel.oncomplete = () => resolve();
+      });
+    }
+  }
   return new Promise((resolve) => {
     const tx = dbInstance.transaction('media', 'readwrite');
     tx.objectStore('media').put(item);
@@ -1491,11 +1648,6 @@ function updateModeUI() {
 
 /* ============================================================================
    5. MOTOR DE FONDO ULTRA-LIGERO (CANVAS 192x108 + SIN REPETICIONES + ALEATORIEDAD)
-   - Nunca repite el mismo vídeo o imagen en varios cuadrantes a la vez
-   - Cada cuadrante rota de forma independiente en tiempos aleatorios
-   - Los vídeos arrancan en un segundo aleatorio de su duración
-   - Encuadra la parte inferior de vídeos verticales (focusY = 1.0 cuando sh > sw)
-   - Restaura automáticamente los 12 FPS al detener/salir de un vídeo principal
    ============================================================================ */
 const BG_SLOTS_LAYOUT = [
   { x: 0.04, y: 0.06, w: 0.50, h: 0.48, freqX: 0.21, freqY: 0.17, phase: 0.0 },
@@ -1571,7 +1723,6 @@ function createMediaHandle(asset) {
     v.setAttribute('muted', '');
 
     v.addEventListener('loadedmetadata', () => {
-      // Arrancar cada aparición del vídeo en un instante aleatorio
       if (Number.isFinite(v.duration) && v.duration > 2.5) {
         try {
           v.currentTime = Math.random() * Math.max(0.5, v.duration - 1.5);
@@ -1621,7 +1772,6 @@ function getActiveSlotSrcs(excludeSlotIdx = -1) {
     if (slot.current && slot.current.src) used.add(slot.current.src);
     if (slot.prev && slot.prev.src) used.add(slot.prev.src);
   });
-  // Tampoco repetir inmediatamente lo que estaba en el propio slot
   const selfSlot = bgEngine.slots[excludeSlotIdx];
   if (selfSlot && selfSlot.current && selfSlot.current.src) {
     used.add(selfSlot.current.src);
@@ -1637,14 +1787,11 @@ function pickRandomDistinctAsset(slotIdx) {
   const maxVideos = bgEngine.mainVideoPlayingCount > 0 ? 1 : 2;
   const activeVideos = countActiveSlotVideos(slotIdx);
 
-  // 1. Filtrar exclusivamente medios que NO estén ya en pantalla en ningún otro slot
   let candidates = pool.filter((item) => !usedSrcs.has(item.src));
   if (candidates.length === 0) {
-    // Nunca duplicar el mismo archivo en dos cuadrantes simultáneamente
     return null;
   }
 
-  // 2. Respetar el límite de vídeos simultáneos si hay imágenes disponibles
   if (activeVideos >= maxVideos) {
     const nonVideo = candidates.filter((item) => item.kind !== 'video');
     if (nonVideo.length > 0) {
@@ -1654,7 +1801,6 @@ function pickRandomDistinctAsset(slotIdx) {
     }
   }
 
-  // 3. Priorizar medios que no hayan salido recientemente
   const recentSet = new Set(bgEngine.recentHistory.slice(-Math.max(1, Math.floor(pool.length * 0.6))));
   const freshCandidates = candidates.filter((item) => !recentSet.has(item.src));
   const selectionPool = freshCandidates.length > 0 ? freshCandidates : candidates;
@@ -1733,7 +1879,6 @@ function syncBackgroundPool() {
   });
 
   const now = performance.now();
-  // Orden aleatorio de inicialización de slots para que los medios no siempre caigan en el mismo cuadrante
   const slotOrder = [0, 1, 2, 3].sort(() => Math.random() - 0.5);
   bgEngine.slots = BG_SLOTS_LAYOUT.map((layout) => ({
     layout,
@@ -1775,7 +1920,6 @@ function drawCover(ctx, el, dx, dy, dw, dh, customFocusY) {
   const cw = dw / scale;
   const ch = dh / scale;
   const sx = (sw - cw) * 0.5;
-  // Vídeos/imágenes verticales enfocan la parte inferior (1.0); horizontales se centran (0.5)
   const focusY = typeof customFocusY === 'number'
     ? customFocusY
     : (sh > sw ? 1.0 : 0.5);
@@ -1792,7 +1936,6 @@ function drawTelemetryPlaceholder(ctx, dx, dy, dw, dh, t, idx) {
   ctx.fillStyle = g;
   ctx.fillRect(dx, dy, dw, dh);
 
-  // Onda de osciloscopio CRT sutil cuando un cuadrante está en espera
   ctx.strokeStyle = 'rgba(57, 255, 122, 0.18)';
   ctx.lineWidth = 1;
   ctx.beginPath();
@@ -1814,12 +1957,10 @@ function renderBgFrame(now) {
     recountMainVideos();
   }
 
-  // 12 FPS normales (~83ms), 3 FPS (~330ms) solo mientras haya un vídeo principal reproduciéndose
   const targetInterval = bgEngine.mainVideoPlayingCount > 0 ? 330 : 83;
   if (now - bgEngine.lastDrawTs < targetInterval) return;
   bgEngine.lastDrawTs = now;
 
-  // Cada cuadrante evalúa su propio temporizador aleatorio independiente
   if (bgEngine.pool.length > 0) {
     bgEngine.slots.forEach((slot, idx) => {
       if (now >= slot.nextRotateAt) {
@@ -1972,7 +2113,13 @@ function getNodeMediaItems(nodeId) {
       };
     });
 
-  return [...fromManifest, ...fromVault];
+  const combined = [...fromManifest, ...fromVault];
+  const node = PORTFOLIO_TREE[nodeId];
+  if (node && node.maxAttachments === 1 && combined.length > 1) {
+    // Si hay un archivo subido en bóveda, prevalece sobre el manifest; si no, el primero
+    return fromVault.length > 0 ? [fromVault[fromVault.length - 1]] : [combined[0]];
+  }
+  return combined;
 }
 
 function findMediaItemById(itemId) {
@@ -2031,6 +2178,32 @@ function closeViewerModal() {
   document.getElementById('viewerModal').classList.add('hidden');
   body.innerHTML = '';
   recountMainVideos();
+}
+
+function triggerSingleAttachment(nodeId, event) {
+  if (event) event.stopPropagation();
+  if (!isDevMode) return;
+  const input = document.createElement('input');
+  input.type = 'file';
+  input.accept = 'video/*,image/*,application/pdf';
+  input.onchange = (e) => {
+    const file = e.target.files && e.target.files[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = async () => {
+      await saveVaultItem({
+        id: `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
+        nodeId,
+        name: file.name,
+        type: file.type || 'application/octet-stream',
+        confidential: false,
+        dataUrl: reader.result
+      });
+      renderScene(currentNodeId);
+    };
+    reader.readAsDataURL(file);
+  };
+  input.click();
 }
 
 /* ============================================================================
@@ -2109,6 +2282,65 @@ function renderRestrictedMediaCard(m, key, style) {
   `;
 }
 
+function renderInlineAnchoredAttachment(m, isNodeCensored) {
+  const isItemRestricted = Boolean((m.confidential || isNodeCensored) && !isDevMode);
+  if (isItemRestricted) {
+    return `
+      <div class="mt-2.5 restricted-preview-shell">
+        ${renderBlurredDocumentSkeleton()}
+        ${renderPaywallOverlay(m.name, t('lockedFileDesc'))}
+      </div>
+    `;
+  }
+
+  let preview = '';
+  if (m.type.startsWith('image/')) {
+    preview = `<img src="${m.src}" alt="${escapeHtml(m.name)}" draggable="false" onclick="event.stopPropagation(); openInlineViewerById('${m.id}')" class="w-full max-h-36 object-contain rounded border border-emerald-400/25 bg-black/60 cursor-pointer" />`;
+  } else if (m.type.startsWith('video/')) {
+    preview = `<video src="${m.src}" controls playsinline preload="metadata" onclick="event.stopPropagation()" class="w-full max-h-36 rounded border border-emerald-400/25 bg-black"></video>`;
+  } else if (m.type === 'application/pdf') {
+    preview = `<iframe src="${m.src}" title="${escapeHtml(m.name)}" class="w-full h-36 rounded border border-emerald-400/25 bg-white"></iframe>`;
+  }
+
+  return `
+    <div class="mt-2.5 p-2 rounded-lg border border-emerald-400/35 bg-black/50 space-y-1.5">
+      <div class="flex items-center justify-between gap-2 text-[10px]">
+        <span class="font-bold text-[#39ff7a] truncate">${escapeHtml(m.name)}</span>
+        <div class="flex items-center gap-1.5 shrink-0">
+          <button type="button" onclick="event.stopPropagation(); openInlineViewerById('${m.id}')" class="px-1.5 py-0.5 rounded border border-emerald-400/40 text-[#39ff7a] hover:bg-emerald-400/15 cursor-pointer">
+            ${t('fullscreen')}
+          </button>
+          ${isDevMode && m.source === 'vault' ? `<button type="button" onclick="event.stopPropagation(); deleteVaultItem('${m.id}')" class="px-1.5 py-0.5 rounded border border-red-400/40 text-red-300 hover:bg-red-500/15 cursor-pointer">${t('removeSingleBtn')}</button>` : ''}
+        </div>
+      </div>
+      ${preview}
+    </div>
+  `;
+}
+
+function renderContactLinksBlock() {
+  return `
+    <div class="mt-3 pt-2.5 border-t border-emerald-400/25 space-y-2">
+      <div class="flex items-center justify-between text-[10px] tracking-widest text-emerald-300/80">
+        <span>${t('contactChannelsHeading')}</span>
+        ${isDevMode ? `<button type="button" onclick="event.stopPropagation(); openVaultModal('contacto')" class="underline text-[#39ff7a] font-bold cursor-pointer">${t('manageBtn')}</button>` : ''}
+      </div>
+      <div class="flex flex-wrap gap-2">
+        ${contactLinks.map((lnk) => `
+          <a href="${escapeHtml(lnk.url)}"
+             target="${lnk.url.startsWith('mailto:') ? '_self' : '_blank'}"
+             rel="noopener noreferrer"
+             onclick="event.stopPropagation(); playSfx('click')"
+             class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-[#39ff7a]/65 bg-emerald-950/80 text-[#39ff7a] hover:bg-emerald-400/20 text-[11px] font-bold tracking-wide transition">
+            <span>↗</span>
+            <span>${escapeHtml(lnk.label)}</span>
+          </a>
+        `).join('')}
+      </div>
+    </div>
+  `;
+}
+
 /* ============================================================================
    8. RENDERIZADO DE NODOS Y ZOOM DE INMERSIÓN
    ============================================================================ */
@@ -2139,27 +2371,32 @@ function renderScene(nodeId) {
 
   let html = '';
 
-  const centerX = 50;
-  const centerY = childNodes.length > 0 ? 49 : 29;
+  const centerX = node.hubCoords ? node.hubCoords.x : 50;
+  const centerY = node.hubCoords ? node.hubCoords.y : (childNodes.length > 0 ? 49 : 29);
 
   const nodeTitle = getNodeText(node, 'title');
   const nodeSubtitle = getNodeText(node, 'subtitle');
   const nodeSummary = getNodeText(node, 'summary');
   const nodeTags = getNodeTags(node);
 
+  // Esquina superior derecha del nodo principal: sin número de ramas
+  const hubTopRight = isDevMode && childNodes.length === 0
+    ? `<button type="button" onclick="event.stopPropagation(); openVaultModal('${node.id}')" class="underline text-[#39ff7a] font-bold cursor-pointer">${t('manageBtn')}</button>`
+    : (node.confidential ? `<span>${t('restrictedNode')}</span>` : (childNodes.length === 0 ? `<span>${t('activeLeaf')}</span>` : ''));
+
   html += `
-    <div class="scattered-node hub-node ${node.id === 'root' ? '' : 'free-card'} rounded-xl p-4 md:p-5 w-[min(84vw,430px)]"
+    <div class="scattered-node hub-node ${node.id === 'root' ? '' : 'free-card'} rounded-xl p-4 md:p-5 w-[min(86vw,460px)]"
          data-drag-key="hub"
          style="${nodeStyle(node.id, 'hub', centerX, centerY)}"
          onclick="handleCenterClick('${node.id}', event)">
       <div class="flex items-center justify-between gap-2 text-[11px] text-emerald-300/80 mb-1">
         <span>${node.code}</span>
-        <div class="flex items-center gap-2 shrink-0">
-          ${isDevMode && childNodes.length === 0 ? `<button type="button" onclick="event.stopPropagation(); openVaultModal('${node.id}')" class="underline text-[#39ff7a] font-bold cursor-pointer">${t('manageBtn')}</button>` : ''}
-          <span>${node.confidential ? t('restrictedNode') : (childNodes.length > 0 ? childNodes.length + ' ' + t('branches') : t('activeLeaf'))}</span>
-        </div>
+        ${hubTopRight ? `<div class="flex items-center gap-2 shrink-0">${hubTopRight}</div>` : ''}
       </div>
-      <h1 class="text-base md:text-lg font-extrabold tracking-wide text-[#39ff7a] crt-glow">${escapeHtml(nodeTitle)}</h1>
+      <div class="flex items-center flex-wrap gap-2">
+        <h1 class="text-base md:text-lg font-extrabold tracking-wide text-[#39ff7a] crt-glow">${escapeHtml(nodeTitle)}</h1>
+        ${node.wip ? `<span class="px-2 py-0.5 rounded border border-amber-400/70 bg-amber-500/15 text-amber-300 text-[10px] font-extrabold tracking-widest">${t('wipBadge')}</span>` : ''}
+      </div>
       <p class="text-xs text-emerald-100/85 mt-1">${escapeHtml(nodeSubtitle)}</p>
       ${
         isNodeCensored
@@ -2171,34 +2408,82 @@ function renderScene(nodeId) {
             </div>
           `
       }
+      ${node.id === 'contacto' ? renderContactLinksBlock() : ''}
       ${node.id === 'root' ? `<div class="mt-3 pt-2.5 border-t border-emerald-400/25 text-[10px] font-bold tracking-widest text-amber-300">${t('cvCta')}</div>` : ''}
     </div>
   `;
 
   childNodes.forEach((child, idx) => {
     const pos = child.coords || spreadPresets[idx % spreadPresets.length];
-    const grandCount = (child.children || []).length;
     const childCensored = Boolean(child.confidential && !isDevMode);
     const childTitle = getNodeText(child, 'title');
     const childSubtitle = getNodeText(child, 'subtitle');
+    const childSummary = getNodeText(child, 'summary');
     const childTags = getNodeTags(child);
+    const isPinned = Boolean(child.nonExpandable);
 
+    if (isPinned) {
+      // Nodos de EXPERIENCIA / FORMACIÓN: no se abren, texto completo y máx. 1 archivo anclado
+      const attachedList = getNodeMediaItems(child.id);
+      const singleFile = attachedList.length > 0 ? attachedList[0] : null;
+      const singleWidthClass = childNodes.length === 1
+        ? 'w-[min(88vw,540px)]'
+        : 'w-[min(43vw,410px)]';
+
+      html += `
+        <div class="scattered-node pinned-node rounded-xl p-4 ${singleWidthClass} text-left"
+             data-drag-key="${child.id}"
+             style="${nodeStyle(node.id, child.id, pos.x, pos.y)}">
+          <div class="flex items-center justify-between gap-2 text-[10px] text-emerald-300/75 mb-1">
+            <span>${child.code}</span>
+            <div class="flex items-center gap-2 shrink-0">
+              ${
+                isDevMode
+                  ? `<button type="button" onclick="triggerSingleAttachment('${child.id}', event)" class="px-1.5 py-0.5 rounded border border-[#39ff7a]/60 bg-emerald-400/15 text-[#39ff7a] font-bold hover:bg-emerald-400/25 cursor-pointer">${singleFile ? t('replaceSingleBtn') : t('attachSingleBtn')}</button>`
+                  : `<span>${childCensored ? t('restrictedBadge') : t('pinnedBadge')}</span>`
+              }
+            </div>
+          </div>
+          <div class="text-sm font-bold text-[#39ff7a] crt-glow leading-snug">${escapeHtml(childTitle)}</div>
+          <div class="text-[11px] text-emerald-100/85 mt-1 leading-snug">${escapeHtml(childSubtitle)}</div>
+          ${
+            childCensored
+              ? `<div class="text-[11px] text-amber-300 mt-2">${t('restrictedCardHint')}</div>`
+              : `
+                <p class="text-[11px] text-emerald-200/80 mt-2 leading-relaxed whitespace-normal">${escapeHtml(childSummary)}</p>
+                <div class="flex flex-wrap gap-1 mt-2.5">
+                  ${childTags.map((tg) => `<span class="px-1.5 py-0.5 text-[10px] rounded border border-emerald-400/30 bg-emerald-950/65 text-emerald-200">${escapeHtml(tg)}</span>`).join('')}
+                </div>
+                ${singleFile ? renderInlineAnchoredAttachment(singleFile, childCensored) : ''}
+              `
+          }
+        </div>
+      `;
+      return;
+    }
+
+    // Nodos navegables normales
     html += `
       <button type="button"
-              class="scattered-node rounded-xl p-3.5 md:p-4 w-[min(38vw,255px)] text-left"
+              class="scattered-node rounded-xl p-3.5 md:p-4 w-[min(40vw,285px)] text-left"
               data-drag-key="${child.id}"
               style="${nodeStyle(node.id, child.id, pos.x, pos.y)}"
               onclick="diveIntoNode('${child.id}', event)">
         <div class="flex items-center justify-between text-[10px] text-emerald-300/75 mb-1">
           <span>${child.code}</span>
-          <span>${childCensored ? t('restrictedBadge') : (grandCount > 0 ? '▸ ' + grandCount + ' ' + t('subLabel') : t('openAction'))}</span>
+          <span>${childCensored ? t('restrictedBadge') : t('openAction')}</span>
         </div>
         <div class="text-sm font-bold text-[#39ff7a] crt-glow">${escapeHtml(childTitle)}</div>
+        ${
+          child.wip
+            ? `<div class="mt-1.5 inline-block px-2 py-0.5 rounded border border-amber-400/70 bg-amber-500/15 text-amber-300 text-[10px] font-extrabold tracking-widest">${t('wipBadge')}</div>`
+            : ''
+        }
         ${
           childCensored
             ? `<div class="text-[11px] text-amber-300 mt-1">${t('restrictedCardHint')}</div>`
             : `
-              <div class="text-[11px] text-emerald-100/75 mt-1 line-clamp-2">${escapeHtml(childSubtitle)}</div>
+              <div class="text-[11px] text-emerald-100/75 mt-1 leading-snug">${escapeHtml(childSubtitle)}</div>
               <div class="flex flex-wrap gap-1 mt-2">
                 ${childTags.slice(0, 3).map((tg) => `<span class="px-1.5 py-0.5 text-[10px] rounded bg-emerald-400/10 text-emerald-200">${escapeHtml(tg)}</span>`).join('')}
               </div>
@@ -2393,7 +2678,8 @@ function handleCenterClick(nodeId, event) {
 }
 
 function diveIntoNode(targetId, event) {
-  if (isTransitioning || !PORTFOLIO_TREE[targetId]) return;
+  const targetNode = PORTFOLIO_TREE[targetId];
+  if (isTransitioning || !targetNode || targetNode.nonExpandable) return;
   isTransitioning = true;
   playSfx('dive');
 
@@ -2482,6 +2768,7 @@ function openVaultModal(preselectNodeId) {
     sel.value = target;
   }
   syncNodeEditorFromSelect();
+  renderContactLinksEditor();
   document.getElementById('vaultModal').classList.remove('hidden');
 }
 
@@ -2518,8 +2805,12 @@ async function saveNodeEdits() {
 
 function handleVaultFiles(event) {
   if (!isDevMode) return;
-  const files = Array.from(event.target.files || []);
-  const targetNode = document.getElementById('vaultTargetNode').value;
+  const targetNodeId = document.getElementById('vaultTargetNode').value;
+  const targetNode = PORTFOLIO_TREE[targetNodeId];
+  let files = Array.from(event.target.files || []);
+  if (targetNode && targetNode.maxAttachments === 1 && files.length > 1) {
+    files = [files[0]];
+  }
   const markConfidential = document.getElementById('newUploadConfidential').checked;
 
   files.forEach((file) => {
@@ -2527,7 +2818,7 @@ function handleVaultFiles(event) {
     reader.onload = async () => {
       await saveVaultItem({
         id: `${Date.now()}_${Math.random().toString(36).slice(2, 8)}`,
-        nodeId: targetNode,
+        nodeId: targetNodeId,
         name: file.name,
         type: file.type || 'application/octet-stream',
         confidential: markConfidential,

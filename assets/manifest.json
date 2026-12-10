@@ -5,10 +5,11 @@
     "kind": "image"
   },
   {
-    "name": "Acreditación_C1_Antonio_Parras.pdf",
-    "path": "assets/c1-cambridge/Acreditación_C1_Antonio_Parras.pdf",
+    "name": "Acreditación_C1_Antonio_Parras_confidencial.pdf",
+    "path": "assets/c1-cambridge/Acreditación_C1_Antonio_Parras_confidencial.pdf",
     "kind": "pdf",
-    "nodeId": "c1-cambridge"
+    "nodeId": "c1-cambridge",
+    "confidential": true
   },
   {
     "name": "Antonio_Jose_Parras_Flores_CV_EN_confidencial.pdf",
@@ -37,10 +38,11 @@
     "confidential": true
   },
   {
-    "name": "freecodecamp.org_certification_fcc-fe9e409f-224f-45bf-804f-41f885cc54a0_front-end-development-libraries-v9.pdf",
-    "path": "assets/freecodecamp-frontend/freecodecamp.org_certification_fcc-fe9e409f-224f-45bf-804f-41f885cc54a0_front-end-development-libraries-v9.pdf",
+    "name": "freecodecamp.org_certification_fcc-fe9e409f-224f-45bf-804f-41f885cc54a0_front-end-development-libraries-v9_confidencial.pdf",
+    "path": "assets/freecodecamp-frontend/freecodecamp.org_certification_fcc-fe9e409f-224f-45bf-804f-41f885cc54a0_front-end-development-libraries-v9_confidencial.pdf",
     "kind": "pdf",
-    "nodeId": "freecodecamp-frontend"
+    "nodeId": "freecodecamp-frontend",
+    "confidential": true
   },
   {
     "name": "demo.mp4",

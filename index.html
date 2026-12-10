@@ -185,6 +185,12 @@
 
     .scattered-node.pinned-node {
       cursor: grab;
+      padding: 18px 22px;
+    }
+
+    .scattered-node.pinned-node p {
+      line-height: 1.5;
+      margin-bottom: 4px;
     }
 
     .scattered-node.pinned-node:hover {
@@ -1287,7 +1293,7 @@
         subtitle: 'Trayectoria profesional y experiencia en entornos de ingeniería',
         subtitle_en: 'Professional background and engineering experience',
         coords: { x: 77, y: 32 },
-        hubCoords: { x: 50, y: 28 },
+        hubCoords: { x: 50, y: 25 },
         confidential: false,
         summary: 'Trayectoria profesional, prácticas en instituciones y experiencia aplicada en administración de sistemas, automatización de procesos y desarrollo de software.',
         summary_en: 'Professional trajectory, institutional internships, and hands-on experience in systems administration, process automation, and software development.',
@@ -1529,18 +1535,18 @@
     });
 
     function computeAutoRowCoords(index, total) {
-      if (total <= 1) return { x: 50, y: 63 };
-      if (total === 2) return { x: index === 0 ? 28 : 72, y: 63 };
+      if (total <= 1) return { x: 50, y: 67 };
+      if (total === 2) return { x: index === 0 ? 28 : 72, y: 67 };
       if (total === 3) {
         const xs = [20, 50, 80];
-        return { x: xs[index], y: 63 };
+        return { x: xs[index], y: 67 };
       }
       if (total === 4) {
         const grid4 = [
-          { x: 26, y: 52 },
-          { x: 74, y: 52 },
-          { x: 26, y: 78 },
-          { x: 74, y: 78 }
+          { x: 26, y: 55 },
+          { x: 74, y: 55 },
+          { x: 26, y: 79 },
+          { x: 74, y: 79 }
         ];
         return grid4[index];
       }
@@ -1549,7 +1555,7 @@
       const col = index % cols;
       return {
         x: col === 0 ? 28 : 72,
-        y: Math.min(82, 54 + row * 22)
+        y: Math.min(82, 57 + row * 22)
       };
     }
 
@@ -2298,7 +2304,7 @@
         combined.push({
           src,
           kind,
-          label: item.name || item.path,
+          label: item.displayName || item.label || item.name || item.path,
           focusY: typeof item.focusY === 'number' ? item.focusY : null
         });
       });
@@ -2739,7 +2745,7 @@
           blurredLayer = `<iframe src="${m.src}#toolbar=0&navpanes=0&scrollbar=0" title="" tabindex="-1" class="restricted-blur-layer w-full h-28 bg-white"></iframe>`;
         }
         return `
-      <div class="mt-2 restricted-preview-shell">
+      <div class="mt-2.5 restricted-preview-shell">
         ${blurredLayer}
         ${renderPaywallOverlay(m.name, t('lockedFileDesc'))}
       </div>
@@ -2756,7 +2762,7 @@
       }
 
       return `
-    <div class="mt-2 p-2 rounded-lg border border-emerald-400/35 bg-black/50 space-y-1.5">
+    <div class="mt-2.5 p-2 rounded-lg border border-emerald-400/35 bg-black/50 space-y-1.5">
       <div class="flex items-center justify-between gap-2 text-[10px]">
         <div class="flex items-center gap-1.5 min-w-0">
           <span class="font-bold text-[#39ff7a] truncate">${escapeHtml(m.name)}</span>
@@ -2888,14 +2894,14 @@
           const attachedList = getNodeMediaItems(child.id);
           const singleFile = attachedList.length > 0 ? attachedList[0] : null;
           const singleWidthClass = childNodes.length === 1
-            ? 'w-[min(88vw,540px)]'
-            : (childNodes.length >= 4 ? 'w-[min(44vw,430px)] p-3' : 'w-[min(43vw,420px)] p-4');
+            ? 'w-[min(88vw,560px)]'
+            : (childNodes.length >= 4 ? 'w-[min(44vw,430px)] p-4' : 'w-[min(43vw,430px)] p-4');
 
           html += `
         <div class="scattered-node pinned-node rounded-xl ${singleWidthClass} text-left"
              data-drag-key="${child.id}"
              style="${nodeStyle(node.id, child.id, pos.x, pos.y)}">
-          <div class="flex items-center justify-between gap-2 text-[10px] text-emerald-300/75 mb-1">
+          <div class="flex items-center justify-between gap-2 text-[10px] text-emerald-300/75 mb-1.5">
             <span>${child.code}</span>
             <div class="flex items-center gap-1.5 shrink-0">
               ${isDevMode
@@ -2911,13 +2917,13 @@
             <div class="text-xs md:text-sm font-bold text-[#39ff7a] crt-glow leading-snug">${escapeHtml(childTitle)}</div>
             ${childPeriod ? `<span class="px-1.5 py-0.5 rounded border border-emerald-400/45 bg-emerald-950/85 text-emerald-200 text-[9px] font-bold tracking-wider">${escapeHtml(childPeriod)}</span>` : ''}
           </div>
-          <div class="text-[11px] text-emerald-100/85 mt-1 leading-snug">${escapeHtml(childSubtitle)}</div>
+          <div class="text-[11px] text-emerald-100/85 mt-1.5 leading-relaxed">${escapeHtml(childSubtitle)}</div>
           ${childCensored
-              ? `<div class="text-[11px] text-amber-300 mt-1.5">${t('restrictedCardHint')}</div>`
+              ? `<div class="text-[11px] text-amber-300 mt-2">${t('restrictedCardHint')}</div>`
               : `
-                <p class="text-[11px] text-emerald-200/80 mt-1.5 leading-snug whitespace-normal">${escapeHtml(childSummary)}</p>
-                <div class="flex flex-wrap gap-1 mt-2">
-                  ${childTags.map((tg) => `<span class="px-1.5 py-0.5 text-[10px] rounded border border-emerald-400/30 bg-emerald-950/65 text-emerald-200">${escapeHtml(tg)}</span>`).join('')}
+                <p class="text-[11px] text-emerald-200/80 mt-2 leading-relaxed whitespace-normal">${escapeHtml(childSummary)}</p>
+                <div class="flex flex-wrap gap-1.5 mt-3">
+                  ${childTags.map((tg) => `<span class="px-2 py-0.5 text-[10px] rounded border border-emerald-400/30 bg-emerald-950/65 text-emerald-200">${escapeHtml(tg)}</span>`).join('')}
                 </div>
               `
             }

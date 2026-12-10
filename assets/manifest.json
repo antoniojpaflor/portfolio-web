@@ -1,86 +1,81 @@
 [
   {
-    "nodeId": "root",
     "name": "7.png",
     "path": "assets/7.png",
-    "kind": "image",
-    "confidential": false
+    "kind": "image"
   },
   {
-    "nodeId": "prover9-mace4",
-    "name": "demo_prover9mace4_fondo.mp4",
-    "path": "assets/demo_prover9mace4_fondo.mp4",
-    "kind": "video",
-    "confidential": false
-  },
-  {
-    "nodeId": "prover9-mace4",
-    "name": "demo.mp4",
-    "path": "assets/prover9-mace4/demo.mp4",
-    "kind": "video",
-    "confidential": false
-  },
-  {
-    "nodeId": "gesture-glove",
-    "name": "demo.mp4",
-    "path": "assets/gesture-glove/demo.mp4",
-    "kind": "video",
-    "confidential": false
-  },
-  {
-    "nodeId": "rotombot",
-    "name": "demo.mp4",
-    "path": "assets/rotombot/demo.mp4",
-    "kind": "video",
-    "confidential": false
-  },
-  {
-    "nodeId": "rotombot",
-    "name": "modelo_3d.mp4",
-    "path": "assets/rotombot/modelo_3d.mp4",
-    "kind": "video",
-    "confidential": false
-  },
-  {
-    "nodeId": "curriculum",
-    "name": "Antonio_Jose_Parras_Flores_CV_ES_confidencial.pdf",
-    "path": "assets/curriculum/Antonio_Jose_Parras_Flores_CV_ES_confidencial.pdf",
-    "kind": "pdf",
-    "confidential": true
-  },
-  {
-    "nodeId": "curriculum",
-    "name": "Antonio_Jose_Parras_Flores_CV_EN_confidencial.pdf",
-    "path": "assets/curriculum/Antonio_Jose_Parras_Flores_CV_EN_confidencial.pdf",
-    "kind": "pdf",
-    "confidential": true
-  },
-  {
-    "nodeId": "etsiit-ugr",
-    "name": "Resguardo_Titulo_confidencial.pdf",
-    "path": "assets/etsiit-ugr/Resguardo_Titulo_confidencial.pdf",
-    "kind": "pdf",
-    "confidential": false
-  },
-  {
-    "nodeId": "hacking-etico",
-    "name": "Certificado-Antonio-Jose-Parras-Flores-126fb659c3_confidencial.pdf",
-    "path": "assets/hacking-etico/Certificado-Antonio-Jose-Parras-Flores-126fb659c3_confidencial.pdf",
-    "kind": "pdf",
-    "confidential": false
-  },
-  {
-    "nodeId": "c1-cambridge",
     "name": "Acreditación_C1_Antonio_Parras.pdf",
     "path": "assets/c1-cambridge/Acreditación_C1_Antonio_Parras.pdf",
     "kind": "pdf",
-    "confidential": false
+    "nodeId": "c1-cambridge"
   },
   {
-    "nodeId": "freecodecamp-frontend",
+    "name": "Antonio_Jose_Parras_Flores_CV_EN_confidencial.pdf",
+    "path": "assets/curriculum/Antonio_Jose_Parras_Flores_CV_EN_confidencial.pdf",
+    "kind": "pdf",
+    "nodeId": "curriculum",
+    "confidential": true
+  },
+  {
+    "name": "Antonio_Jose_Parras_Flores_CV_ES_confidencial.pdf",
+    "path": "assets/curriculum/Antonio_Jose_Parras_Flores_CV_ES_confidencial.pdf",
+    "kind": "pdf",
+    "nodeId": "curriculum",
+    "confidential": true
+  },
+  {
+    "name": "demo_prover9mace4_fondo.mp4",
+    "path": "assets/demo_prover9mace4_fondo.mp4",
+    "kind": "video"
+  },
+  {
+    "name": "Resguardo_Titulo_confidencial.pdf",
+    "path": "assets/etsiit-ugr/Resguardo_Titulo_confidencial.pdf",
+    "kind": "pdf",
+    "nodeId": "etsiit-ugr",
+    "confidential": true
+  },
+  {
     "name": "freecodecamp.org_certification_fcc-fe9e409f-224f-45bf-804f-41f885cc54a0_front-end-development-libraries-v9.pdf",
     "path": "assets/freecodecamp-frontend/freecodecamp.org_certification_fcc-fe9e409f-224f-45bf-804f-41f885cc54a0_front-end-development-libraries-v9.pdf",
     "kind": "pdf",
-    "confidential": false
+    "nodeId": "freecodecamp-frontend"
+  },
+  {
+    "name": "demo.mp4",
+    "path": "assets/gesture-glove/demo.mp4",
+    "kind": "video",
+    "nodeId": "gesture-glove"
+  },
+  {
+    "name": "Certificado-Antonio-Jose-Parras-Flores-126fb659c3_confidencial.pdf",
+    "path": "assets/hacking-etico/Certificado-Antonio-Jose-Parras-Flores-126fb659c3_confidencial.pdf",
+    "kind": "pdf",
+    "nodeId": "hacking-etico",
+    "confidential": true
+  },
+  {
+    "name": "demo.mp4",
+    "path": "assets/prover9-mace4/demo.mp4",
+    "kind": "video",
+    "nodeId": "prover9-mace4"
+  },
+  {
+    "name": "demo.mp4",
+    "path": "assets/rotombot/demo.mp4",
+    "kind": "video",
+    "nodeId": "rotombot"
+  },
+  {
+    "name": "modelo_3d.mp4",
+    "path": "assets/rotombot/modelo_3d.mp4",
+    "kind": "video",
+    "nodeId": "rotombot"
+  },
+  {
+    "name": "TFG_Antonio_Jose_Parras_Flores.pdf",
+    "path": "assets/TFG_Antonio_Jose_Parras_Flores.pdf",
+    "kind": "pdf"
   }
 ]

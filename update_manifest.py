@@ -39,6 +39,15 @@ VALID_NODE_IDS = {
     "contacto",
 }
 
+FRIENDLY_NAMES = {
+    "assets/curriculum/cv_es_blur.png": "CV Español (Acceso restringido)",
+    "assets/curriculum/cv_en_blur.png": "CV Inglés (Acceso restringido)",
+    "assets/etsiit-ugr/titulo_grado_blur.png": "Resguardo Título Grado — UGR",
+    "assets/hacking-etico/hacking_etico_blur.png": "Certificado Hacking Ético — BIG school",
+    "assets/c1-cambridge/cambridge_c1_blur.png": "Acreditación C1 Inglés — Cambridge",
+    "assets/freecodecamp-frontend/freecodecamp_frontend_blur.png": "Certificación Front-End Development Libraries — freeCodeCamp",
+}
+
 
 def is_valid_node_id(name: str) -> bool:
     n = name.lower()
@@ -56,7 +65,23 @@ def detect_kind(path: Path) -> str | None:
     return None
 
 
-def scan_assets(assets_dir: Path, project_root: Path) -> list[dict]:
+def load_existing_manifest(output_path: Path) -> dict[str, dict]:
+    if not output_path.exists():
+        return {}
+    try:
+        data = json.loads(output_path.read_text(encoding="utf-8"))
+        if isinstance(data, list):
+            return {
+                item["path"]: item
+                for item in data
+                if isinstance(item, dict) and isinstance(item.get("path"), str)
+            }
+    except Exception:
+        pass
+    return {}
+
+
+def scan_assets(assets_dir: Path, project_root: Path, existing_by_path: dict[str, dict]) -> list[dict]:
     entries: list[dict] = []
     if not assets_dir.exists():
         assets_dir.mkdir(parents=True, exist_ok=True)
@@ -82,20 +107,32 @@ def scan_assets(assets_dir: Path, project_root: Path) -> list[dict]:
             continue
 
         rel_from_root = file_path.relative_to(project_root).as_posix()
+        prev = existing_by_path.get(rel_from_root, {})
 
         entry: dict = {
             "name": file_path.name,
-            "path": rel_from_root,
-            "kind": kind,
         }
 
-        # Si el archivo está dentro de una subcarpeta con el ID de un nodo, enlazarlo
+        display_name = prev.get("displayName") or prev.get("label") or FRIENDLY_NAMES.get(rel_from_root)
+        if display_name:
+            entry["displayName"] = display_name
+
+        entry["path"] = rel_from_root
+        entry["kind"] = kind
+
         if len(parts) > 1 and is_valid_node_id(parts[0]):
             entry["nodeId"] = parts[0].lower()
+        elif prev.get("nodeId"):
+            entry["nodeId"] = prev["nodeId"]
 
-        # Si el nombre contiene "confidencial" o está en una carpeta "restringido" / "confidencial"
         lower_parts = [p.lower() for p in parts]
-        if any(flag in lower_parts for flag in ("restringido", "confidencial")) or "confidencial" in file_path.stem.lower():
+        is_conf = (
+            bool(prev.get("confidential"))
+            or any(flag in lower_parts for flag in ("restringido", "confidencial"))
+            or "confidencial" in file_path.stem.lower()
+            or file_path.stem.lower().endswith("_blur")
+        )
+        if is_conf:
             entry["confidential"] = True
 
         entries.append(entry)
@@ -104,7 +141,8 @@ def scan_assets(assets_dir: Path, project_root: Path) -> list[dict]:
 
 
 def write_manifest(assets_dir: Path, output_path: Path, project_root: Path) -> tuple[bool, list[dict]]:
-    entries = scan_assets(assets_dir, project_root)
+    existing_by_path = load_existing_manifest(output_path)
+    entries = scan_assets(assets_dir, project_root, existing_by_path)
     serialized = json.dumps(entries, indent=2, ensure_ascii=False) + "\n"
 
     previous = output_path.read_text(encoding="utf-8") if output_path.exists() else None

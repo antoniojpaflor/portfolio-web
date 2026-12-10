@@ -2556,9 +2556,10 @@
           const mime = item.kind === 'video'
             ? 'video/mp4'
             : (item.kind === 'pdf' ? 'application/pdf' : 'image/jpeg');
+          const visibleName = item.displayName || item.label || item.name || item.path.split('/').pop();
           return {
             id: `manifest_${nodeId}_${idx}`,
-            name: item.name || item.path.split('/').pop(),
+            name: visibleName,
             type: mime,
             src: encodeURI(item.path),
             confidential: Boolean(item.confidential),
